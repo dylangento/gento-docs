@@ -24,6 +24,6 @@ export default {docs: [
   {type: 'category', label: 'Integration & support', collapsed: false, items: [
     'integration/models',
     {type: 'category', label: 'End effectors', collapsed: true, link: {type: 'doc', id: 'integration/end-effectors'}, items: ['integration/apex-tool','integration/dm-gripper-can','integration/wuji-hand-2']},
-    'support/troubleshooting','resources/downloads','resources/models','videos',
+    'support/troubleshooting','resources/downloads','resources/models','resources/luna-pick-place-dataset','videos',
   ]},
 ]};

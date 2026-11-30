@@ -1,0 +1,259 @@
+---
+title: Luna 移动抓放数据集
+description: Luna 移动抓放数据集 · 73 条 VR 遥操作示范，ROS 2 MCAP 格式
+source_revision: '2026-10-26'
+source_ids:
+- hf-gento-dataset
+review_status: pending
+translation_status: pending
+sidebar_label: Luna 抓放数据集
+source_zh_sha256: 7ec9227158c55366cf6458ab2259bfe8fefbad324565a2f7111b673003a6cfc1
+---
+<p className="doc-lead">在 Gento Luna 轮式人形机器人上采集的 73 条真机移动抓放示范。每条示范由一名操作员通过 VR 控制整机：Luna 用右手夹爪从桌上抓起红色方块，行驶到第二张桌子，把方块放进蓝色托盘。</p>
+
+<div className="doc-cta"><a className="button button--primary" href="https://huggingface.co/datasets/guiguo123/gento" target="_blank" rel="noopener noreferrer">在 Hugging Face 上打开数据集</a></div>
+
+## 概览
+
+| 项目 | 内容 |
+| --- | --- |
+| 机器人 | Gento Luna：两条 7 自由度手臂、6 自由度躯干、2 自由度头部和全向底盘。见 [Luna 产品概述](../luna/overview.mdx) |
+| 任务 | 用右手夹爪抓起红色方块，行驶 1.4–2 m，放进蓝色托盘 |
+| 控制方式 | 通过 Apex 进行整机 VR 遥操作：手臂、躯干、头部和底盘 |
+| 示范数 | 73 条，于 2026 年 10 月 25 日一次采集完成 |
+| 时长 | 共约 46 分钟，平均每条约 38 秒 |
+| 相机 | 4 路视角：头部双目、左腕、右腕。每路 960×540、30 fps，四路拼接成一路 1920×1080 的 H.264 视频流 |
+| 视频帧 | 约 8.1 万帧拼接画面（每帧包含全部四路视角） |
+| 机器人数据 | 关节位置、速度和力矩；关节指令；夹爪指令和反馈；末端位姿；底盘速度指令和里程计；原始 VR 输入 |
+| 格式 | MCAP 存储的 ROS 2 bag：每条示范一个机器人数据 bag 和一个视频 bag |
+| 大小 | 11.9 GB |
+
+## 任务流程
+
+每条示范的步骤相同：
+
+1. Luna 从第一张桌子前出发，红色方块放在这张桌上。
+2. 操作员伸出右臂，夹爪合拢夹住方块。
+3. Luna 拿起方块，转向第二张桌子，行驶 1.4–2 m 到达。
+4. 操作员把方块放进蓝色托盘，张开夹爪。
+
+只使用右手夹爪。
+
+## 目录结构
+
+```text
+raw/
+  2026-10-25/
+    my-bag-26-10-25-16-21-17/               一条示范（名称是开始时间，yy-MM-dd-HH-mm-ss）
+      metadata.yaml                         机器人数据 bag 的 rosbag2 元数据
+      my-bag-26-10-25-16-21-17_0.mcap       机器人数据：状态、指令和 VR 输入（51 秒约 100 MB）
+      video/
+        record_<id>/
+          metadata.yaml
+          record_<id>_0.mcap                四路相机拼接视频（51 秒约 125 MB）
+    …
+    my-bag-26-10-25-18-10-36/               最后一条示范
+```
+
+每个示范目录本身就是一个完整的机器人数据 rosbag2 bag，其中的 `video/record_<id>/` 是另一个视频 bag。两个 bag 使用同一时钟录制，请按每条消息的 log time 对齐。
+
+## 话题
+
+机器人数据 bag 有 41 个话题，视频 bag 有 1 个。话题含义见 [Skye 与 Luna ROS 2 接口](../software/ros2-skye-luna.mdx)。
+
+下表频率测自第一条示范。不同示范之间频率会变化：VR 输入在第一条约 42 Hz，在最后一条约 78 Hz；手臂指令分别约 395 Hz 和 310 Hz。请按时间戳重采样，不要假定固定频率。
+
+### 相机
+
+| 话题 | 类型 | 频率 | 内容 |
+| --- | --- | --- | --- |
+| `/recorder/quad_tile/compressed_undistorted` | `sensor_msgs/msg/CompressedImage` | 30 Hz | 去畸变后的四路相机画面，按 2×2 拼接成一帧 1920×1080 的 H.264 图像。位于视频 bag |
+
+### 实测状态
+
+| 话题 | 类型 | 频率 | 内容 |
+| --- | --- | --- | --- |
+| `/tj/joint_states` | `sensor_msgs/msg/JointState` | ~95 Hz | 22 个关节（双臂、躯干和头部）的名称、位置、速度和力矩 |
+| `/tj/info/joint_feedback` | `marvin_msgs/msg/Jointfeedback` | ~470 Hz | SDK 返回的整机关节反馈。手臂数据先左臂七个，再右臂七个 |
+| `/tj/info/eef_left`、`/tj/info/eef_right` | `geometry_msgs/msg/PoseStamped` | ~470 Hz | 当前末端位姿 |
+| `/tj/info/gripper_feedback_L`、`_R` | `std_msgs/msg/Float32MultiArray` | ~200 Hz | 夹爪反馈 |
+| `/tj/info/gripper_feedback_L_err`、`_R_err` | `std_msgs/msg/Int32MultiArray` | ~200 Hz | 夹爪错误码 |
+| `/info/base_local_odom` | `nav_msgs/msg/Odometry` | ~200 Hz | 相对复位原点的底盘里程计，由机器人主机打时间戳。底盘数据请用这个话题 |
+| `/info/base_local_state` | `move/msg/State` | ~200 Hz | 相对复位原点的底盘状态 |
+| `/controller/odom` | `nav_msgs/msg/Odometry` | ~200 Hz | 底盘控制器的原始里程计。见[已知问题](#已知问题) |
+| `/move/State` | `move/msg/State` | ~200 Hz | 底盘控制器的原始状态。见[已知问题](#已知问题) |
+
+### 指令
+
+| 话题 | 类型 | 频率 | 内容 |
+| --- | --- | --- | --- |
+| `/tj/control/joint_cmd_A`、`_B` | `marvin_msgs/msg/JointcmdArm` | ~395 Hz | 左臂（A）和右臂（B）的最终关节目标，各七个值 |
+| `/tj/control/joint_cmd_body` | `marvin_msgs/msg/JointcmdBody` | ~390 Hz | 躯干关节目标，六个值 |
+| `/tj/control/joint_cmd_head` | `marvin_msgs/msg/JointcmdHead` | ~385 Hz | 头部关节目标；Luna 使用三个值中的前两个 |
+| `/tj/control/ik_request` | `marvin_msgs/msg/IKRequest` | ~440 Hz | IK Mux 选中的全身 IK 请求 |
+| `/control/ik_request/vr` | `marvin_msgs/msg/IKRequest` | ~400 Hz | 来自 VR 输入的 IK 请求 |
+| `/tj/control/gripperValueL`、`R` | `std_msgs/msg/Float32` | ~42 Hz | 夹爪目标 |
+| `/move/ManualMoveCmd` | `geometry_msgs/msg/TwistStamped` | ~100 Hz | 底盘速度指令 |
+
+### VR 输入
+
+| 话题 | 类型 | 频率 | 内容 |
+| --- | --- | --- | --- |
+| `/tj/control/target_poseL`、`R` | `geometry_msgs/msg/PoseStamped` | ~42 Hz | 由左右手柄映射的手臂目标 |
+| `/tj/control/enableL`、`R` | `std_msgs/msg/Bool` | ~42 Hz | 每条手臂的遥操作使能 |
+| `/tj/control/vr_joy_L`、`R` | `sensor_msgs/msg/Joy` | ~42 Hz | 手柄按键和摇杆 |
+| `/tj/control/vr_body` | `marvin_msgs/msg/VrBody` | ~42 Hz | 全身追踪：肘部、躯干、头部、骨盆、膝部和脚部 |
+| `/tj/info/vr_connected` | `std_msgs/msg/Bool` | 1 Hz | 头显连接状态 |
+
+### 没有消息的话题
+
+以下 12 个话题出现在 bag 的话题列表中，但在我们检查的示范里没有消息，可以忽略：
+
+`/tj/info/joint_cmd_mux/active_source`、`/tj/info/ik_request_mux/active_source`、`/tj/info/base_local_state`、`/target_pose`、`/info/base_teleop/wholebody_holding`、`/info/base_teleop/active_mode`、`/control/base_controller/cmd_vel`、`/hand_left/joint_commands`、`/hand_right/joint_commands`、`/info/base_teleop/reanchor_seq`、`/tj/info/base_closure_error`、`/tj/control/ik_result`。
+
+## 自定义消息
+
+大部分话题使用标准 ROS 2 消息，其余来自两个 Gento 软件包：
+
+| 软件包 | 本数据集用到的消息 |
+| --- | --- |
+| `marvin_msgs` | `Jointfeedback`、`JointcmdArm`、`JointcmdBody`、`JointcmdHead`、`IKRequest`、`IKResult`、`VrBody` |
+| `move` | `State` |
+
+关节指令消息由消息头加一个定长数组组成：
+
+```text
+JointcmdArm:  std_msgs/Header header + float64[7] positions
+JointcmdBody: std_msgs/Header header + float64[6] positions
+JointcmdHead: std_msgs/Header header + float64[3] positions
+```
+
+装有 Apex 的 Gento 机器人上已经有这两个软件包。用 `ros2 interface show` 查看定义，例如 `ros2 interface show marvin_msgs/msg/Jointfeedback`。
+
+## 下载
+
+安装 Hugging Face 命令行工具，然后下载整个数据集或单条示范：
+
+```bash
+pip install -U huggingface_hub
+
+# 整个数据集（11.9 GB）
+hf download guiguo123/gento --repo-type dataset --local-dir gento-luna-pick-place
+
+# 单条示范
+hf download guiguo123/gento --repo-type dataset --local-dir gento-luna-pick-place \
+  --include "raw/2026-10-25/my-bag-26-10-25-16-21-17/*"
+```
+
+也可以用 Git 和 Git LFS 克隆：`git clone https://huggingface.co/datasets/guiguo123/gento`。
+
+## 用 ROS 2 回放
+
+数据在 ROS 2 Humble 上录制。需要安装 MCAP 存储插件；回放自定义话题还需要 `marvin_msgs` 和 `move` 软件包：
+
+```bash
+sudo apt install ros-humble-rosbag2-storage-mcap
+source /opt/ros/humble/setup.bash
+# 同时 source 包含 marvin_msgs 和 move 的工作空间
+
+cd gento-luna-pick-place/raw/2026-10-25
+ros2 bag info my-bag-26-10-25-16-21-17
+ros2 bag play my-bag-26-10-25-16-21-17
+```
+
+如需实时图像，在另一个终端回放视频 bag（`my-bag-…/video/record_<id>`）。
+
+## 用 Python 读取
+
+`mcap` 和 `mcap-ros2-support` 软件包无需安装 ROS 2 即可读取 bag。它们用 rosbag2 写在 MCAP 文件里的消息定义解码每条消息，因此不必安装自定义消息类型。如果某个话题无法解码，请改用 ROS 2 回放。
+
+```bash
+pip install mcap mcap-ros2-support numpy
+```
+
+### 关节状态
+
+```python
+import glob, sys
+import numpy as np
+from mcap.reader import make_reader
+from mcap_ros2.decoder import DecoderFactory
+
+episode = sys.argv[1]  # 例如 raw/2026-10-25/my-bag-26-10-25-16-21-17
+bag = glob.glob(f'{episode}/*.mcap')[0]  # 机器人数据 bag（视频 bag 在 video/ 下）
+
+t, q = [], []
+with open(bag, 'rb') as f:
+    reader = make_reader(f, decoder_factories=[DecoderFactory()])
+    for _, _, message, js in reader.iter_decoded_messages(topics=['/tj/joint_states']):
+        t.append(message.log_time * 1e-9)  # 录制时钟，单位秒
+        q.append(js.position)
+
+q = np.array(q)  # 采样数 x 22
+print(len(js.name), 'joints:', list(js.name))
+print(q.shape, 'over', round(t[-1] - t[0], 1), 's')
+```
+
+修改话题列表即可读取其他话题。用 `message.log_time` 对齐各话题以及视频。
+
+### 把视频拆成四路
+
+先把拼接视频写成原始 H.264 文件，并为每一帧记录时间戳：
+
+```python
+import csv, glob, sys
+from mcap.reader import make_reader
+from mcap_ros2.decoder import DecoderFactory
+
+episode = sys.argv[1]
+video_bag = glob.glob(f'{episode}/video/record_*/*.mcap')[0]
+
+with open(video_bag, 'rb') as f, open('quad.h264', 'wb') as h264, open('frames.csv', 'w', newline='') as out:
+    rows = csv.writer(out)
+    rows.writerow(['frame', 'log_time_ns'])
+    reader = make_reader(f, decoder_factories=[DecoderFactory()])
+    topic = '/recorder/quad_tile/compressed_undistorted'
+    for i, (_, _, message, image) in enumerate(reader.iter_decoded_messages(topics=[topic])):
+        if i == 0:
+            print('format:', image.format)
+        h264.write(bytes(image.data))
+        rows.writerow([i, message.log_time])
+```
+
+再用 FFmpeg 把 1920×1080 画面切成四个 960×540 的象限：
+
+```bash
+ffmpeg -framerate 30 -i quad.h264 -filter_complex \
+  "[0:v]split=4[a][b][c][d];[a]crop=960:540:0:0[tl];[b]crop=960:540:960:0[tr];[c]crop=960:540:0:540[bl];[d]crop=960:540:960:540[br]" \
+  -map "[tl]" top_left.mp4 -map "[tr]" top_right.mp4 -map "[bl]" bottom_left.mp4 -map "[br]" bottom_right.mp4
+```
+
+每个 MP4 的第 *n* 帧对应 `frames.csv` 第 *n* 行的时间。确认帧数一致：
+
+```bash
+ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 top_left.mp4
+```
+
+给各路视角命名前，先看每个 MP4 的一帧，确认哪路相机在哪个象限。Apex 录制通常上方是头部双目，下方是腕部相机；见[四路相机布局](../teleoperation/vla/dataset-sample.mdx#四路相机布局)。
+
+## 转换为 LeRobot
+
+[Data-Processing-Tool](../teleoperation/data-processing-tool.mdx) 可把 Apex 录制数据转换成用于 VLA 训练的 LeRobot 数据集。它要求 Apex U 盘的目录结构，即 `my_bag-*/data/data_0.mcap` 加一个 `video/record_*/*.mcap`，所以请先把示范复制成这种结构：把每个示范目录从 `my-bag-…` 改名为 `my_bag-…`，并把其中的机器人数据 `.mcap` 移到 `data` 子目录下、命名为 `data_0.mcap`，与 `video` 并列。然后按 [VLA 指南](../teleoperation/vla/index.mdx)继续。
+
+## 已知问题
+
+以下问题来自数据集检查，训练前请先处理：
+
+- **底盘时间戳。** `/move/State` 和 `/controller/odom` 的消息头时间戳比录制机器快约 15.73 秒。这个偏差不是常数，不要减去固定值。请使用 log time，或使用由机器人主机打时间戳的 `/info/base_local_odom`。
+- **`/controller/odom` 的姿态。** 原始里程计中 `orientation.w` 存的是以弧度表示的偏航角，不是四元数分量。底盘位姿请用 `/info/base_local_odom`。
+- **关节名称和单位。** 从 `/tj/joint_states` 的 `name` 字段读取关节名称和顺序，不要自行假定。训练前确认单位和夹爪数值范围（张开和闭合）。
+- **夹爪指令。** 在检查过的示范中，左手夹爪指令始终为 0，只有右手夹爪开合。
+- **数据间隔。** 部分话题的消息之间有 100–182 ms 的间隔；有一条示范的视频帧数与其时间跨度相差约一帧。请按时间戳对所有数据流重采样。
+- **相机曝光。** 录制程序把四路画面拼接成一帧，但各相机曝光是否同步尚未验证。
+- **实测值与指令值分开存放。** 关节目标和关节反馈在不同话题上，底盘速度指令和实测速度也是如此。请按模型需要选择观测和动作。
+
+## 相关页面
+
+- [Skye 与 Luna ROS 2 接口](../software/ros2-skye-luna.mdx)：各话题的含义
+- [Skye 与 Luna：首次遥操作](../teleoperation/skye-luna.mdx)：机器人如何遥操作
+- [Data-Processing-Tool](../teleoperation/data-processing-tool.mdx) 和 [VLA 指南](../teleoperation/vla/index.mdx)：从录制数据到训练好的策略

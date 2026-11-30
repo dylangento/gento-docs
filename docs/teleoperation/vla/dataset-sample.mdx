@@ -7,7 +7,7 @@ source_ids:
 review_status: pending
 translation_status: pending
 sidebar_label: Dataset sample
-source_zh_sha256: 99735ffbd22da8a02c36fdf5ab1ab96548ab04f38ed08aa3c737ecbfe66a4e76
+source_zh_sha256: 3ca31d50ff7e2b25cfa22e22bd31a91398cbeead611e33cb817227900f3bce89
 ---
 import useBaseUrl from '@docusaurus/useBaseUrl';
 
@@ -111,3 +111,5 @@ Example feature definitions in `meta/info.json` related to these videos:
 OpenPI policy input usually uses only the **main camera + one wrist camera**. If training with dual-arm four-channel videos, specify the correct `image_keys` in `openpi.training.config` and map LeRobot fields to `observation/image` and `observation/wrist_image`.
 
 After format conversion, continue with [Dataset Conversion](./dataset-conversion.mdx) and [Model Training](./training.mdx).
+
+For a complete raw recording of mobile manipulation, see the [Luna mobile pick-and-place dataset](../../resources/luna-pick-place-dataset.mdx): 73 episodes in ROS 2 MCAP.

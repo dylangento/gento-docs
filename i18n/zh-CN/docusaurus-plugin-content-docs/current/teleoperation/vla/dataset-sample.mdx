@@ -7,7 +7,7 @@ source_ids:
 review_status: pending
 translation_status: source
 sidebar_label: 数据集样例
-source_zh_sha256: 99735ffbd22da8a02c36fdf5ab1ab96548ab04f38ed08aa3c737ecbfe66a4e76
+source_zh_sha256: 3ca31d50ff7e2b25cfa22e22bd31a91398cbeead611e33cb817227900f3bce89
 ---
 import useBaseUrl from '@docusaurus/useBaseUrl';
 
@@ -111,3 +111,5 @@ lerobot_datasets-70-01-01-08-03-13/
 OpenPI 策略输入通常只使用**主相机 + 单路腕部**图像。若你使用双臂四路视频训练，需在 `openpi.training.config` 中指定正确的 `image_keys`，并将 LeRobot 字段名映射到 `observation/image` 与 `observation/wrist_image`。
 
 完成格式转换后，可继续阅读 [数据集转换](./dataset-conversion.mdx) 与 [模型训练](./training.mdx)。
+
+如需完整的移动操作原始录制数据，见 [Luna 移动抓放数据集](../../resources/luna-pick-place-dataset.mdx)：73 条示范，ROS 2 MCAP 格式。

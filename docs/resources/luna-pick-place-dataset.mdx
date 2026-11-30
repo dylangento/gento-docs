@@ -1,0 +1,259 @@
+---
+title: Luna mobile pick-and-place dataset
+description: Luna mobile pick-and-place dataset · 73 VR-teleoperated episodes in ROS 2 MCAP
+source_revision: '2026-10-26'
+source_ids:
+- hf-gento-dataset
+review_status: pending
+translation_status: source
+sidebar_label: Luna pick-and-place dataset
+source_zh_sha256: 7ec9227158c55366cf6458ab2259bfe8fefbad324565a2f7111b673003a6cfc1
+---
+<p className="doc-lead">73 real-robot demonstrations of mobile pick-and-place on the Gento Luna wheeled humanoid. In each episode an operator in VR controls the whole robot. Luna picks a red cube from a table with its right gripper, drives to a second table and places the cube in a blue tray.</p>
+
+<div className="doc-cta"><a className="button button--primary" href="https://huggingface.co/datasets/guiguo123/gento" target="_blank" rel="noopener noreferrer">Open the dataset on Hugging Face</a></div>
+
+## At a glance
+
+| Item | Value |
+| --- | --- |
+| Robot | Gento Luna: two 7-DoF arms, 6-DoF torso, 2-DoF head and an omnidirectional chassis. See [Luna overview](../luna/overview.mdx) |
+| Task | Pick a red cube with the right gripper, drive 1.4–2 m, place it in a blue tray |
+| Control | Whole-robot VR teleoperation with Apex: arms, torso, head and chassis |
+| Episodes | 73, recorded in one session on 25 October 2026 |
+| Duration | About 46 minutes in total, about 38 s per episode on average |
+| Cameras | 4 views: head stereo pair, left wrist, right wrist. Each view is 960×540 at 30 fps, and the four are tiled into one 1920×1080 H.264 stream |
+| Video frames | About 81k tiled frames (each frame holds all four views) |
+| Robot data | Joint positions, velocities and torques; joint commands; gripper commands and feedback; end-effector poses; base velocity commands and odometry; raw VR input |
+| Format | ROS 2 bags in MCAP storage: one robot-data bag and one video bag per episode |
+| Size | 11.9 GB |
+
+## The task
+
+Each episode follows the same steps:
+
+1. Luna starts at the first table, where the red cube is.
+2. The operator reaches out with the right arm and closes the gripper on the cube.
+3. Luna lifts the cube, turns toward the second table and drives 1.4–2 m to it.
+4. The operator places the cube in the blue tray and opens the gripper.
+
+Only the right gripper is used.
+
+## Folder layout
+
+```text
+raw/
+  2026-10-25/
+    my-bag-26-10-25-16-21-17/               one episode (the name is its start time, yy-MM-dd-HH-mm-ss)
+      metadata.yaml                         rosbag2 metadata for the robot-data bag
+      my-bag-26-10-25-16-21-17_0.mcap       robot data: state, commands and VR input (about 100 MB for 51 s)
+      video/
+        record_<id>/
+          metadata.yaml
+          record_<id>_0.mcap                tiled four-camera video (about 125 MB for 51 s)
+    …
+    my-bag-26-10-25-18-10-36/               last episode
+```
+
+Every episode folder is a complete rosbag2 bag for the robot data, and `video/record_<id>/` inside it is a second bag for the video. Both bags are recorded on the same clock, so align them by each message's log time.
+
+## Topics
+
+The robot-data bag has 41 topics and the video bag has one. Topic meanings follow [Skye and Luna ROS 2 interfaces](../software/ros2-skye-luna.mdx).
+
+The rates below were measured in the first episode. Rates change between episodes: the VR input ran at about 42 Hz in the first episode and about 78 Hz in the last, and the arm commands at about 395 Hz and 310 Hz. Resample by timestamp; don't assume a fixed rate.
+
+### Cameras
+
+| Topic | Type | Rate | Content |
+| --- | --- | --- | --- |
+| `/recorder/quad_tile/compressed_undistorted` | `sensor_msgs/msg/CompressedImage` | 30 Hz | The four camera views, undistorted and tiled 2×2 into one 1920×1080 H.264 frame. In the video bag |
+
+### Measured state
+
+| Topic | Type | Rate | Content |
+| --- | --- | --- | --- |
+| `/tj/joint_states` | `sensor_msgs/msg/JointState` | ~95 Hz | Names, positions, velocities and efforts (torques) of the 22 joints: both arms, torso and head |
+| `/tj/info/joint_feedback` | `marvin_msgs/msg/Jointfeedback` | ~470 Hz | Whole-robot joint feedback from the SDK. Arm entries are the left seven, then the right seven |
+| `/tj/info/eef_left`, `/tj/info/eef_right` | `geometry_msgs/msg/PoseStamped` | ~470 Hz | Current end-effector poses |
+| `/tj/info/gripper_feedback_L`, `_R` | `std_msgs/msg/Float32MultiArray` | ~200 Hz | Gripper feedback |
+| `/tj/info/gripper_feedback_L_err`, `_R_err` | `std_msgs/msg/Int32MultiArray` | ~200 Hz | Gripper error codes |
+| `/info/base_local_odom` | `nav_msgs/msg/Odometry` | ~200 Hz | Base odometry relative to the reset origin, stamped by the robot's host. Use this one for the base |
+| `/info/base_local_state` | `move/msg/State` | ~200 Hz | Base state relative to the reset origin |
+| `/controller/odom` | `nav_msgs/msg/Odometry` | ~200 Hz | Raw base odometry from the chassis controller. See [Known issues](#known-issues) |
+| `/move/State` | `move/msg/State` | ~200 Hz | Raw base state from the chassis controller. See [Known issues](#known-issues) |
+
+### Commands
+
+| Topic | Type | Rate | Content |
+| --- | --- | --- | --- |
+| `/tj/control/joint_cmd_A`, `_B` | `marvin_msgs/msg/JointcmdArm` | ~395 Hz | Final joint targets for the left (A) and right (B) arm, seven values each |
+| `/tj/control/joint_cmd_body` | `marvin_msgs/msg/JointcmdBody` | ~390 Hz | Torso joint targets, six values |
+| `/tj/control/joint_cmd_head` | `marvin_msgs/msg/JointcmdHead` | ~385 Hz | Head joint targets; Luna uses the first two of the three values |
+| `/tj/control/ik_request` | `marvin_msgs/msg/IKRequest` | ~440 Hz | Whole-body IK request selected by the IK Mux |
+| `/control/ik_request/vr` | `marvin_msgs/msg/IKRequest` | ~400 Hz | IK request from the VR input |
+| `/tj/control/gripperValueL`, `R` | `std_msgs/msg/Float32` | ~42 Hz | Gripper targets |
+| `/move/ManualMoveCmd` | `geometry_msgs/msg/TwistStamped` | ~100 Hz | Base velocity command |
+
+### VR input
+
+| Topic | Type | Rate | Content |
+| --- | --- | --- | --- |
+| `/tj/control/target_poseL`, `R` | `geometry_msgs/msg/PoseStamped` | ~42 Hz | Arm targets mapped from the left and right controllers |
+| `/tj/control/enableL`, `R` | `std_msgs/msg/Bool` | ~42 Hz | Teleoperation enable for each arm |
+| `/tj/control/vr_joy_L`, `R` | `sensor_msgs/msg/Joy` | ~42 Hz | Controller buttons and thumbsticks |
+| `/tj/control/vr_body` | `marvin_msgs/msg/VrBody` | ~42 Hz | Full-body tracking: elbows, torso, head, pelvis, knees and feet |
+| `/tj/info/vr_connected` | `std_msgs/msg/Bool` | 1 Hz | Headset connection state |
+
+### Topics with no messages
+
+These 12 topics are in the bags' topic lists but had no messages in the episodes we checked. You can ignore them:
+
+`/tj/info/joint_cmd_mux/active_source`, `/tj/info/ik_request_mux/active_source`, `/tj/info/base_local_state`, `/target_pose`, `/info/base_teleop/wholebody_holding`, `/info/base_teleop/active_mode`, `/control/base_controller/cmd_vel`, `/hand_left/joint_commands`, `/hand_right/joint_commands`, `/info/base_teleop/reanchor_seq`, `/tj/info/base_closure_error`, `/tj/control/ik_result`.
+
+## Custom messages
+
+Most topics use standard ROS 2 messages. The rest come from two Gento packages:
+
+| Package | Messages in this dataset |
+| --- | --- |
+| `marvin_msgs` | `Jointfeedback`, `JointcmdArm`, `JointcmdBody`, `JointcmdHead`, `IKRequest`, `IKResult`, `VrBody` |
+| `move` | `State` |
+
+The joint command messages are a header plus a fixed-length array:
+
+```text
+JointcmdArm:  std_msgs/Header header + float64[7] positions
+JointcmdBody: std_msgs/Header header + float64[6] positions
+JointcmdHead: std_msgs/Header header + float64[3] positions
+```
+
+On a Gento robot with Apex installed, both packages are already there. Show any definition with `ros2 interface show`, for example `ros2 interface show marvin_msgs/msg/Jointfeedback`.
+
+## Download
+
+Install the Hugging Face command-line tool, then download the whole dataset or a single episode:
+
+```bash
+pip install -U huggingface_hub
+
+# Whole dataset (11.9 GB)
+hf download guiguo123/gento --repo-type dataset --local-dir gento-luna-pick-place
+
+# One episode
+hf download guiguo123/gento --repo-type dataset --local-dir gento-luna-pick-place \
+  --include "raw/2026-10-25/my-bag-26-10-25-16-21-17/*"
+```
+
+You can also clone it with Git and Git LFS: `git clone https://huggingface.co/datasets/guiguo123/gento`.
+
+## Replay with ROS 2
+
+The bags were recorded on ROS 2 Humble. You need the MCAP storage plugin, and the `marvin_msgs` and `move` packages to replay the custom topics:
+
+```bash
+sudo apt install ros-humble-rosbag2-storage-mcap
+source /opt/ros/humble/setup.bash
+# also source the workspace that has marvin_msgs and move
+
+cd gento-luna-pick-place/raw/2026-10-25
+ros2 bag info my-bag-26-10-25-16-21-17
+ros2 bag play my-bag-26-10-25-16-21-17
+```
+
+Play the video bag (`my-bag-…/video/record_<id>`) in a second terminal if you need the images live.
+
+## Read with Python
+
+The `mcap` and `mcap-ros2-support` packages read the bags without a ROS 2 installation. They decode each message with the message definition that rosbag2 stores in the MCAP file, so the custom types don't need to be installed. If a topic can't be decoded, replay it with ROS 2 instead.
+
+```bash
+pip install mcap mcap-ros2-support numpy
+```
+
+### Joint states
+
+```python
+import glob, sys
+import numpy as np
+from mcap.reader import make_reader
+from mcap_ros2.decoder import DecoderFactory
+
+episode = sys.argv[1]  # e.g. raw/2026-10-25/my-bag-26-10-25-16-21-17
+bag = glob.glob(f'{episode}/*.mcap')[0]  # robot-data bag (the video bag is in video/)
+
+t, q = [], []
+with open(bag, 'rb') as f:
+    reader = make_reader(f, decoder_factories=[DecoderFactory()])
+    for _, _, message, js in reader.iter_decoded_messages(topics=['/tj/joint_states']):
+        t.append(message.log_time * 1e-9)  # recording clock, seconds
+        q.append(js.position)
+
+q = np.array(q)  # samples x 22
+print(len(js.name), 'joints:', list(js.name))
+print(q.shape, 'over', round(t[-1] - t[0], 1), 's')
+```
+
+Change the topic list to read other topics. Use `message.log_time` to line topics up with each other and with the video.
+
+### Split the video into four views
+
+First write the tiled video to a raw H.264 file, with one timestamp per frame:
+
+```python
+import csv, glob, sys
+from mcap.reader import make_reader
+from mcap_ros2.decoder import DecoderFactory
+
+episode = sys.argv[1]
+video_bag = glob.glob(f'{episode}/video/record_*/*.mcap')[0]
+
+with open(video_bag, 'rb') as f, open('quad.h264', 'wb') as h264, open('frames.csv', 'w', newline='') as out:
+    rows = csv.writer(out)
+    rows.writerow(['frame', 'log_time_ns'])
+    reader = make_reader(f, decoder_factories=[DecoderFactory()])
+    topic = '/recorder/quad_tile/compressed_undistorted'
+    for i, (_, _, message, image) in enumerate(reader.iter_decoded_messages(topics=[topic])):
+        if i == 0:
+            print('format:', image.format)
+        h264.write(bytes(image.data))
+        rows.writerow([i, message.log_time])
+```
+
+Then cut the 1920×1080 frame into its four 960×540 quadrants with FFmpeg:
+
+```bash
+ffmpeg -framerate 30 -i quad.h264 -filter_complex \
+  "[0:v]split=4[a][b][c][d];[a]crop=960:540:0:0[tl];[b]crop=960:540:960:0[tr];[c]crop=960:540:0:540[bl];[d]crop=960:540:960:540[br]" \
+  -map "[tl]" top_left.mp4 -map "[tr]" top_right.mp4 -map "[bl]" bottom_left.mp4 -map "[br]" bottom_right.mp4
+```
+
+Frame *n* of each MP4 has the time in row *n* of `frames.csv`. Check that the counts match:
+
+```bash
+ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 top_left.mp4
+```
+
+Look at one frame of each MP4 to see which camera is in which quadrant before you name the views. Apex recordings usually put the head stereo pair on top and the wrist cameras below; see [Four-camera layout](../teleoperation/vla/dataset-sample.mdx#four-camera-layout).
+
+## Convert to LeRobot
+
+[Data-Processing-Tool](../teleoperation/data-processing-tool.mdx) converts Apex recordings to LeRobot datasets for VLA training. It expects the Apex USB-drive layout, `my_bag-*/data/data_0.mcap` plus one `video/record_*/*.mcap`, so copy the episodes into that layout first: rename each episode folder from `my-bag-…` to `my_bag-…`, and move its robot-data `.mcap` into a `data` subfolder as `data_0.mcap`, next to `video`. Then follow the [VLA guide](../teleoperation/vla/index.mdx).
+
+## Known issues
+
+These came up when the dataset was checked. Handle them before you train on it:
+
+- **Base timestamps.** The header stamps of `/move/State` and `/controller/odom` run about 15.73 s ahead of the recording machine. The offset isn't constant, so don't subtract a fixed value. Use the log time, or use `/info/base_local_odom`, which the robot's host stamps.
+- **`/controller/odom` orientation.** In the raw odometry, `orientation.w` holds the yaw angle in radians, not a quaternion component. Use `/info/base_local_odom` for the base pose.
+- **Joint names and units.** Read joint names and order from the `name` field of `/tj/joint_states` instead of assuming them. Check the units and the gripper value range (open and closed) before you train.
+- **Gripper commands.** In the episodes checked, the left gripper command stays at 0; only the right gripper opens and closes.
+- **Gaps.** Some topics have gaps of 100–182 ms between messages, and in one episode the video frame count is about one frame off from its time span. Resample all streams by timestamp.
+- **Camera exposure.** The recorder tiles the four views into one frame, but whether the cameras' exposures are synchronized hasn't been verified.
+- **Measured and commanded values are separate.** Joint targets and joint feedback are on different topics, and so are the base velocity command and the measured base velocity. Choose the ones your model needs for observations and actions.
+
+## Related
+
+- [Skye and Luna ROS 2 interfaces](../software/ros2-skye-luna.mdx): what each topic means
+- [Skye and Luna: first teleoperation](../teleoperation/skye-luna.mdx): how the robot is teleoperated
+- [Data-Processing-Tool](../teleoperation/data-processing-tool.mdx) and the [VLA guide](../teleoperation/vla/index.mdx): from recordings to a trained policy
