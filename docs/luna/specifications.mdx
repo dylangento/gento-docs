@@ -1,15 +1,15 @@
 ---
 title: Luna specifications
 description: Luna specifications · Gento Luna
-source_revision: V2.1 · 2026-08
+source_revision: V3.0 · 2026-12
 source_ids:
 - luna-manual
 - luna-brochure
 review_status: pending
 translation_status: pending
-source_zh_sha256: 011dfab286d04b836d555d42e885d7aef7c2f7deda63bd280370b9f695b11167
+source_zh_sha256: bb6108ffd2e9257faa63ff94e11f2ad6dc68ffbaefea8176d83d6497682bb3b3
 ---
-These values come from the Tianji Gento Luna Wheeled Dual-Arm Robot User Manual V2.1 (August 2026, based on SDK 1004).
+These values come from the Gento Luna V3.0 User Manual (December 2026). Compute details come from the November 2026 product sheet. For robots delivered as Luna V2.0, use the earlier V2.1 manual on [Manuals & resources](../resources/downloads.mdx).
 
 ![Luna with arms extended: front, rear, and side views](/img/luna/t-pose.webp)
 
@@ -17,42 +17,45 @@ These values come from the Tianji Gento Luna Wheeled Dual-Arm Robot User Manual 
 
 | Parameter | Value |
 | --- | --- |
-| Dimensions (standing) | L670 × W548 × H1700 mm |
+| Dimensions (standing) | L670 × W548 × H1720 mm, torso upright and arms hanging down |
 | Dimensions (folded) | L850 × W548 × H790 mm |
 | Vertical workspace | 0–2100 mm |
-| Weight | 144 kg |
+| Weight | 150 kg |
 | Runtime | 4–6 h (standard conditions) |
 | Communication | WiFi / Ethernet |
 | DoF | 26 (head 2, arms 7×2, waist 3, legs 3, chassis 4; excluding end effectors) |
 | Chassis | Four-wheel drive + four steering wheels, omnidirectional |
 | Force control | Standard on the whole robot |
 
-## Arms (Marvin M6 Lite)
+## Arms (Marvin M6S Lite)
+
+Luna comes with standard M6S Lite arms (615 mm reach) or extended M6S Lite arms (680 or 750 mm reach). Where three values are given, they are for the 615, 680, and 750 mm arms in that order.
 
 | Parameter | Value |
 | --- | --- |
-| Rated payload (per arm) | 5 kg |
-| Reach (J2 axis to end flange) | 615 mm |
+| Rated payload (per arm) | 5 kg / 4 kg / 3 kg |
+| Reach (J2 axis to end flange) | 615 mm / 680 mm / 750 mm |
 | Max. TCP speed | 1.5 m/s |
-| Repeatability | ±0.03 mm |
+| Repeatability | ±0.03 mm / ±0.04 mm / ±0.04 mm |
 | Force repeatability | ≤0.15 N |
-| Range of motion | J1 ±178°, J2 ±120°, J3 ±178°, J4 +60°/-145°, J5 ±178°, J6 ±60°, J7 ±90° |
+| Range of motion | J1 ±173°, J2 ±110°, J3 ±173°, J4 +45°/-145°, J5 ±173°, J6 ±60°, J7 ±90° |
 | Max. speed | J1–J7: 180°/s |
 | Communication | 1 kHz EtherCAT |
 | Brakes | J1–J4 only; J5–J7 have no brakes |
-| Functions | Position control, impedance control, automatic payload identification, hybrid force-position control |
+| Functions | Position control, impedance control, payload identification, hybrid force-position control |
 | End interfaces | RS485, CAN FD, EtherCAT, CAN, 24V (3A), 48V |
-| End camera | Senyun SHW5G monocular (standard); RealSense D405GA depth (optional) |
+| End camera | SHW5G monocular (standard); RealSense D405GA depth (optional) |
 
-## Waist and legs
+## Head, waist, and legs
 
-| Section | Range of motion (manual) |
+| Section | Range of motion |
 | --- | --- |
-| Waist | JB3 rotation ±170°; JB4 pitch ±30°; JB5 side swing 55°/-110° |
-| Legs | JB6 fold 60°/-140°; JB7 rotation ±90°; JB8 side swing ±11° |
+| Head | JH1 pitch 30°/-28°; JH2 rotation ±90° |
+| Waist | JB6 rotation ±170°; JB5 side swing ±30°; JB4 fold 55°/-110° |
+| Legs | JB3 fold 60°/-140°; JB2 fold ±90°; JB1 side swing ±11° |
 
-:::note Source difference
-The July 2026 brochure labels JB4 as side swing, JB5 as pitch, and JB7 as pitch, which differs from the manual. Confirm joint definitions against the delivered robot's URDF and controller configuration before planning motion.
+:::note Joint numbering
+The V3.0 manual numbers the body joints from the chassis up: JB1–JB3 are the legs and JB4–JB6 the waist. The V2.1 manual and the November 2026 product sheet number them JB3–JB8 from the waist down. Confirm joint definitions against your robot's URDF and controller configuration before planning motion.
 :::
 
 ## Chassis
@@ -60,16 +63,15 @@ The July 2026 brochure labels JB4 as side swing, JB5 as pitch, and JB7 as pitch,
 | Parameter | Value |
 | --- | --- |
 | Chassis dimensions | L670 × W548 × H386 mm |
-| Rated load | 100 kg |
-| Power | LiFePO4 battery, DC48V 34.4Ah |
-| Charging | Manual / automatic / battery swap |
-| Charging time | ≤1.5 h (fast charge) |
+| Power | LiFePO4 battery, DC48V 34.4Ah (two batteries) |
+| Charging | Manual / automatic / quick battery swap |
+| Charging time | ≤1.5 h |
 | Max. speed | 1.5 m/s |
 | Climbing angle | ≤10° |
 | Stopping accuracy | ±20 mm (position); ±1° (angle) |
 | Positioning accuracy | Up to ±10 mm |
 | Navigation | 3D SLAM; diagonally mounted 3D LiDARs; two ultrasonic sensors each at front, rear, left, and right |
-| Chassis functions | Path planning, dynamic obstacle avoidance, localization, mapping, auto charging, cross-floor travel and automatic doors |
+| Chassis functions | Navigation planning, dynamic obstacle avoidance, map building, and relocalization |
 
 ## Electrical and communication
 
@@ -80,25 +82,26 @@ The July 2026 brochure labels JB4 as side swing, JB5 as pitch, and JB7 as pitch,
 
 ## Cameras
 
-| Position | Camera | Fitment | Resolution @ frame rate | Interface |
-| --- | --- | --- | --- | --- |
-| Head 1 | Intel D455C | Standard | 1280×720@30fps; 848×480@90fps | USB 3.0 |
-| Head 2 | Senyun SHW5G | Standard | 2560×1984@30fps | GMSL2 |
-| Chest | Intel D435 | Optional | 1280×720@30fps; 848×480@90fps | USB 3.0 |
-| Wrist | Senyun SHW5G | Standard | 2560×1984@30fps | GMSL2 |
-| Wrist | Intel D405GA | Optional | 1280×720@30fps; 848×480@90fps | GMSL |
-| Chassis | Linghou LH-DS-51 | Standard | 640×400@30fps | USB 2.0 |
+| Position | Camera | Fitment | Resolution @ frame rate | Field of view | Interface |
+| --- | --- | --- | --- | --- | --- |
+| Head 1 | RealSense D455C | Standard | 1280×720@30fps; 848×480@90fps | Depth 87°×58°; RGB 90°×65° | USB 3.0 |
+| Head 2 | S56 stereo | Standard | 2560×1984@30fps | 130°×102° | GMSL2 |
+| Chest | RealSense D435 | Optional | 1280×720@30fps; 848×480@90fps | Depth 85.2°×58°; RGB 69.4°×42.4° | USB 3.0 |
+| Wrist | SHW5G | Standard | 2560×1984@30fps | 130°×102° | GMSL2 |
+| Wrist | RealSense D405GA | Optional | 1280×720@30fps; 848×480@90fps | Depth and RGB 84°×58° | GMSL2 |
+| Chassis | Linghou LH-DS-51 | Standard | 640×400@30fps | — | USB 2.0 |
 
-The head tilts 25° down and 30° up, for a maximum vertical field of view of 149°. To use the RealSense cameras in ROS 2, see [RealSense cameras (ROS 2)](../software/realsense.mdx).
+Fields of view are horizontal × vertical. In the head, the D455C depth camera tilts 30° down and the S56 stereo camera has no tilt; their vertical fields of view are 58° and 102°. How each camera connects to the Orin or Thor is in [Interfaces & network](./interfaces.mdx#camera-connections). To use the RealSense cameras in ROS 2, see [RealSense cameras (ROS 2)](../software/realsense.mdx).
 
 ## Compute
 
-| Configuration | Platform |
-| --- | --- |
-| Standard | NVIDIA Jetson AGX Orin 64GB (275 TOPS) |
-| High-compute option | NVIDIA Jetson Thor T5000 |
+| | NVIDIA Jetson AGX Orin 64GB (standard) | NVIDIA Jetson Thor T5000 128GB (high-compute option) |
+| --- | --- | --- |
+| AI performance | 275 TOPS | 2070 TFLOPS (FP4, sparse) |
+| Max. GPU frequency | 1.3 GHz | 1.57 GHz |
+| Max. CPU frequency | 2.2 GHz | 2.6 GHz |
 
-Compute module names come from the product brochure.
+The head also has a 4-microphone array, and the chest two high-power speakers (product sheet).
 
 ## Operating environment
 

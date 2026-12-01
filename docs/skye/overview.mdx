@@ -1,7 +1,7 @@
 ---
 title: Skye overview
 description: Skye overview · Gento Skye
-source_revision: V1.2 · 2026-08
+source_revision: V4.0 · 2026-12
 source_ids:
 - skye-manual-en
 - skye-manual
@@ -9,13 +9,13 @@ source_ids:
 - product-photos
 review_status: pending
 translation_status: source
-source_zh_sha256: 4729a87769cfd50c8da04b07d6f62ff843eb12f6dcf34af0ff61435e861f121e
+source_zh_sha256: f617d7e5350a1cc55c20001eb0bec7ea3d6e060e17a45f04365a489c085a5345
 ---
 Gento Skye is a wheeled lifting humanoid robot. Two force-controlled Marvin arms, a 2-DoF waist, and a head sit on a lifting column, on an omnidirectional chassis with four-wheel drive and four steering wheels. It is a development platform for embodied AI, reinforcement learning, and real-world validation, with whole-body force control as standard and open control access. Motion control and planning (the "cerebellum") come ready, so you can focus on models and algorithms.
 
 ![Gento Skye wheeled lifting robot](/img/skye/hero.webp)
 
-The lifting column moves the upper body through a 785–1685 mm lifting range, so Skye can work from floor level up to about 2 m.
+The lifting column moves the upper body through 900 mm, so Skye can work from floor level up to about 2 m.
 
 ## Degrees of freedom
 
@@ -32,13 +32,14 @@ The lifting column moves the upper body through a 785–1685 mm lifting range, s
 
 | Component | Role |
 | --- | --- |
-| NVIDIA Jetson AGX Orin 64GB (standard) or Jetson Thor T5000 (optional) | AI computing (the "brain"): perception and model inference; runs the teleoperation back end |
+| Tianzhun Xingzhi 003 with NVIDIA Jetson AGX Orin 64GB (standard), or Lingjing N1100 with Jetson Thor T5000 128GB (optional) | AI computing (the "brain"): perception and model inference; runs the teleoperation back end |
 | x86 motion controller | Motion control (the "cerebellum") for the arms, waist, lifting column, and head |
 | Marvin M6S CCS-696 arms | 7-DoF force-controlled arms, 6 kg rated payload each. Other Marvin arms are available as options |
-| Head | RealSense D435 RGB-D camera and two SHW5G cameras, stereo speakers, 4-mic array, and RGB light strip |
+| Head | RealSense D455C RGB-D camera, S56C stereo camera, and 4-mic array |
+| Chest | Two speakers and an optional RealSense D435 camera |
 | Wrist cameras | SHW5G monocular (standard) or RealSense D405GA depth (optional) |
 | Linghou TX-S2 chassis | Omnidirectional drive and 3D SLAM navigation, with diagonally mounted 3D LiDARs and ultrasonic sensors |
-| LiFePO4 battery, DC48V 34.4Ah | Robot power; manual charging, automatic charging, or quick battery swap |
+| Two LiFePO4 batteries, DC 48 V, 17.2 Ah each | Robot power; wired charging, or the optional charging station or automatic charging dock |
 
 ### Arm options
 
@@ -47,8 +48,6 @@ The lifting column moves the upper body through a 785–1685 mm lifting range, s
 | Marvin M6S CCS-696 | 6 kg | Standard |
 | Marvin M6S CCS-809 | 5 kg | Optional |
 | Marvin M3S Long CCS-920 | 3 kg | Optional |
-| Marvin M12 CCS-805 | 12 kg | Optional |
-| Marvin M20S CCS-1050 | 20 kg | Optional |
 
 The arm values in these pages are for the standard M6S CCS-696.
 
@@ -58,8 +57,8 @@ On first use, read in this order:
 
 1. [Specifications](./specifications.mdx): hardware capabilities and limits
 2. [Unboxing & first use](./first-use.mdx): site preparation, unboxing, and checks
-3. [Interfaces & power](./interfaces.mdx): arm end interface, network, ROS 2, and power
-4. [Software, SDK & teleoperation](./software.mdx): GentoPlatform, the Gento SDK, and VR teleoperation
+3. [Interfaces & network](./interfaces.mdx): panels, arm end interface, charging, network, and ROS 2
+4. [Software, SDK & teleoperation](./software.mdx): FXPlatform, the Gento SDK, and VR teleoperation
 5. [Maintenance & safety](./maintenance.mdx): routine checks and safety rules
 
 :::warning Before operating

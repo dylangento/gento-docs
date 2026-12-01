@@ -1,7 +1,7 @@
 ---
 title: Software, SDK & teleoperation
 description: Software, SDK & teleoperation · Gento Skye
-source_revision: V1.2 · 2026-08
+source_revision: V4.0 · 2026-12
 source_ids:
 - skye-manual-en
 - skye-manual
@@ -10,13 +10,13 @@ source_ids:
 review_status: pending
 translation_status: source
 sidebar_label: Software, SDK & teleop
-source_zh_sha256: 065456e428027e7a91d0ecb9652f143240c8e14b15702d3d052141c256765f41
+source_zh_sha256: bc0abfb7548f5264556922b694d654872ff93f72c1c27a9d9a8677e5d486bfc9
 ---
-Skye uses the same software as Luna: GentoPlatform for hands-on control, the Gento SDK for your own programs, and Apex for VR teleoperation. Get comfortable with GentoPlatform first; understanding how the robot behaves makes code development easier.
+Skye uses the same software as Luna: FXPlatform for hands-on control, the Gento SDK for your own programs, and Apex for VR teleoperation. Get comfortable with FXPlatform first; understanding how the robot behaves makes code development easier.
 
-## GentoPlatform
+## FXPlatform
 
-GentoPlatform (FX_Platform) is the host application for controlling and debugging Gento series robots. It runs on Linux x86 and Windows 64-bit, ships with the SDK, and the current version is for controller main version 1004. The interface is the same as on Luna; [GentoPlatform](../luna/gentoplatform.mdx) walks through every panel.
+FXPlatform is the host application for controlling and debugging Gento series robots; earlier manuals call it GentoPlatform or FX_Platform. It runs on Linux x86 and Windows 64-bit, ships with the SDK, and the current version is for controller main version 1004. The interface is the same as on Luna; [FXPlatform](../luna/gentoplatform.mdx) walks through every panel.
 
 1. Get the software from the [Gento series SDK repository](https://github.com/tianjizn/tianji-robot-SDK/tree/Gento_Skye+Luna). Executables are provided for Windows and Ubuntu 20.04 x86; on other systems, build from source.
 2. To run from source, install Python 3.10 or later, pyinstaller, and pillow, and make sure `SDK_PYTHON` contains the latest `libMarvinSDK.so` and `libKine.so`, compiled under `./contrlSDK` and `./kinematicsSDK`. Then run `python ui.py`. To build an executable for a computer without Python, run `python setup.py`.
@@ -28,6 +28,15 @@ If the connection fails, check that your computer and the controller are on the 
 :::tip Start slowly
 For first use and testing, set speed and acceleration to 5–10%.
 :::
+
+### Basic motion check
+
+1. Connect to the motion controller at `6.6.7.190` as above.
+2. For the left arm (Arm0), click **Position** to enable it, then **GetCurPos** to read its current position. Edit the position, click **Add** to add it as the next line, and click **Run**. Check that the joints move normally. Click **IDLE** to disable the arm. If an alarm appears, click **Reset**.
+3. Do the same for the right arm and the body. The body has only two joints, so change only the first two values.
+4. Do the same for the head and the lift. The head has two joints (the first two values) and the lift one axis (the first value).
+
+Ranges of motion for every axis are in [Specifications](./specifications.mdx).
 
 ## Gento SDK
 
@@ -42,20 +51,28 @@ The motion control SDK wraps the low-level communication (L0) and provides inter
 
 ```text
 GENTO_SDK/
-├── C_SDK/                    # SDK source
-│   ├── Common/               # Common headers
-│   ├── FileClient/           # File transfer client
-│   ├── Kinematics/           # ArmKinematics, BaseMath, DynaIdent, KineCommon,
-│   │                         # MotionPlanner, SkyeBodyKinematics
-│   ├── L0Control/            # Low-level communication and control
-│   └── L1Robot/              # Upper-level API
-├── C_EXAMPLE/                # C++ examples that use C_SDK source directly
-├── C_EXAMPLE_USE_DLL_SO/     # C++ examples that use the compiled DLL/SO
-├── PYTHON_SDK/               # Python wrapper (GentoRobot.py)
-├── PYTHON_EXAMPLE/           # Python examples
-├── win_auto_compile.bat      # One-step Windows build (source → DLL)
-├── linux_auto_compile.sh     # One-step Linux build (source → SO)
-├── compile_methods.txt       # Build commands for each platform
+├── C_SDK/                      # SDK source
+│   ├── Common/                 # Common headers (FXCommon.h, FXErrorCode.h)
+│   ├── FileClient/             # File transfer client
+│   ├── FXConfig/               # Configuration: InterferenceCfg, ToolDynIdentData, URDF
+│   ├── FXUtility/              # Cross-layer utilities: FXCfg (file parsing), FXMath
+│   ├── Interf/                 # Collision detection
+│   ├── Kinematics/             # ArmKinematics, KineCommon, LunaBodyKinematics,
+│   │                           # MotionPlanner, SkyeBodyKinematics
+│   ├── L0Control/              # Low-level communication and control
+│   ├── L1Robot/                # Upper-level API
+│   └── ToolDynaIdent/          # Tool dynamics identification
+├── FX_PLATFORM/                # FXPlatform source (Tkinter): UI.py, setup.py
+├── C_EXAMPLE/                  # C++ examples that use C_SDK source directly
+├── C_EXAMPLE_USE_DLL_SO/       # C++ examples that use the compiled DLL/SO
+├── PYTHON_SDK/                 # Python wrapper (GentoRobot.py)
+├── PYTHON_EXAMPLE/             # Python examples
+├── FXPlatform                  # FXPlatform for Linux (Ubuntu 20.04 and later)
+├── FXPlatform.exe              # FXPlatform for Windows
+├── win_auto_compile.bat        # One-step Windows build (source → DLL)
+├── linux_auto_compile.sh       # One-step Linux build (source → SO)
+├── linux_cross_compile_arm.sh  # Cross-compile for ARM (x86_64 → aarch64)
+├── dist_aarch64/               # Cross-compiled libraries for aarch64 machines
 └── README.md
 ```
 

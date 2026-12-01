@@ -1,15 +1,15 @@
 ---
 title: Unboxing & first use
 description: Unboxing & first use · Gento Skye
-source_revision: V1.2 · 2026-08
+source_revision: V4.0 · 2026-12
 source_ids:
 - skye-manual-en
 - skye-manual
 review_status: pending
 translation_status: source
-source_zh_sha256: f02e2250a4dd02171f53c4c6cc6673e60dc08661120691a01168fdabd0c51c00
+source_zh_sha256: eff166378c835c548d0ae1ce2ae9df1273ddc35ca2915f5c293adf0bc76154b3
 ---
-Skye ships in a crate or flight case. Prepare the site before you open it.
+Skye ships in a flight case. Prepare the site before you open it.
 
 :::caution Heavy load
 The robot and its packaging are heavy and can pinch. Wear protective equipment and handle them with care.
@@ -18,23 +18,35 @@ The robot and its packaging are heavy and can pinch. Wear protective equipment a
 ## Prepare the site
 
 - **Floor:** level to within 3 mm over a 2 m radius, with a static load capacity of at least 300 kg/m². No oil, standing water, metal debris, or steps higher than 10 mm. Lay cardboard or cushioning pads to protect the robot's shell.
-- **Space:** at least 800 mm of clearance around the case and 1000 mm in front of it to remove the robot. Passages must be at least 1.2 m wide, and the ceiling at least 500 mm higher than the robot at full height.
-- **Environment:** indoors, 0–45 °C, 20–70 %RH, non-condensing. Don't unbox outdoors, in damp or very dusty areas, or near strong electromagnetic interference. Keep away from corrosive, flammable, and explosive materials.
+- **Space:** at least 800 mm of clearance around the case and 2000 mm in front of it to take the robot out. The passage in front must be at least 1.2 m wide, and the ceiling at least 500 mm higher than the robot at full extension.
+- **Environment:** indoors, 0–40 °C, below 90 %RH, non-condensing. Don't unbox outdoors, in damp or very dusty areas, or near strong electromagnetic interference. Keep away from corrosive, flammable, and explosive materials.
 - **Safety:** fence off the work area. Keep high-speed machinery away, have a power outlet nearby, and make sure the floor is dry and non-slip.
 
-## Tools
+## Open the flight case
 
-| Required | Optional |
-| --- | --- |
-| Utility knife, non-slip work gloves, crate pry bar, screwdriver, tape measure, electrical tape, safety goggles | Hand pallet jack, rubber mat, brush, needle-nose pliers, camera, marker pen |
-
-## Open the case
-
-1. Check the labels on the case.
-2. Find the case's three latches.
-3. Turn the latches to unlock them, then open the case.
+1. Check the markings and that the flight case is intact.
+2. Find the three latches on the case.
+3. Turn the latches to unlock them.
+4. Open the case door and gently lower the protective panel to the floor.
 
 If parts are missing or damaged, the model doesn't match your order, or you have trouble unboxing, contact [Gento support](mailto:support@gentorobotics.ai) before you power on the robot.
+
+## Check the equipment list
+
+| No. | Item | Qty | Notes |
+| --- | --- | --- | --- |
+| 1 | Chassis remote controller and controller charger | 1 set | Standard |
+| 2 | 485 debug cable | 1 | Standard |
+| 3 | Debug cable | 1 | Standard |
+| 4 | 100–240 V portable charger | 1 | Standard |
+| 5 | PICO teleoperation set: headset, motion trackers, and storage bag | 1 set | Standard |
+| 6 | High-flex shielded Cat 7 Ethernet cable | 2 / 1 | 2 with the optional items, otherwise 1 |
+| 7 | 8-port 2.5G Ethernet switch | 1 / 0 | With the Thor compute option only |
+| 8 | USB-C Gigabit network adapter | 1 / 0 | Optional |
+| 9 | 128 GB USB flash drive | 1 / 0 | Optional |
+| 10 | Robot nameplate | 1 | Affixed to the chassis |
+| 11 | Shipping configuration sheet | 1 | Standard; check it carefully |
+| 12 | Test and quality record card | 1 | Standard |
 
 ## Check the configuration
 
@@ -42,45 +54,47 @@ Compare the robot with your order:
 
 | Item | Configuration |
 | --- | --- |
-| AI computing | NVIDIA Jetson AGX Orin 64GB (standard) or Jetson Thor T5000 1TB (optional) |
-| Arms | Marvin M6S CCS-696 (standard), or an optional arm; see [Arm options](./overview.mdx#arm-options) |
-| Head cameras | RealSense D435 × 1 and SHW5G monocular × 2 |
+| AI computing ("brain") | Tianzhun Xingzhi 003 with NVIDIA Jetson AGX Orin 64GB (standard), or Lingjing N1100 with Jetson Thor T5000 128GB (optional) |
+| Motion control ("cerebellum") | Tianji x86 controller |
+| Arms | Marvin M6S CCS-696, 6 kg per arm (standard); M6S CCS-809, 5 kg, or M3S Long CCS-920, 3 kg (optional) |
+| Head cameras | RealSense D455C stereo RGB-D × 1 and S56C stereo × 1 |
+| Chest camera | RealSense D435 × 1 (optional) |
 | Wrist cameras | SHW5G monocular × 2 (standard) or RealSense D405GA depth × 2 (optional) |
-| End effector | Tianji gripper and end six-axis force sensor (optional) |
+| End effector and sensor | Tianji gripper and Landian six-axis force sensor (optional) |
+| Teleoperation kit | PICO Ultra (headset, controllers, and three motion trackers) and a GameSir motion controller (standard) |
 | Chassis | Linghou TX-S2 |
-| Teleoperation kit | PICO Ultra (headset, controllers, and three motion trackers) and a GameSir motion gamepad |
+| Charging | Wired charging (standard); charging station and automatic charging dock (optional) |
+| Shell | Pearl white full shell, PC/ABS with a matte painted finish |
 
-## Level the robot and check stability
+## Power on and leave the case
 
-1. Level the chassis with a spirit level. Keep the robot's overall level error within 0.5°, so it doesn't tilt or shift its center of gravity during operation.
-2. With the robot stationary, push the body gently by hand. It must not slide or lift.
-3. Run it at low speed without load. It must not shift or make abnormal noises.
+The chassis has three connections: a USB port for the Bluetooth gamepad receiver, the power button, and the charger port at the bottom. Press the power button and wait for the green light: power-on is complete.
+
+For connecting the gamepad and driving out of the case, the manual refers to chapter 1 of the Luna/Skye unboxing tutorial; see [Luna: power on and connect the gamepad](../luna/first-use.mdx#power-on-and-connect-the-gamepad). Make sure the E-stop is released before you drive.
 
 ## Checks before every start-up
 
 1. All parts are in good condition, with no damage or looseness.
 2. The E-stop button works.
-3. The wireless terminal shows no alarms.
+3. The control and teleoperation terminals show no alarms.
 4. No unauthorized accessories or devices are installed.
-5. Nobody is within the robot's working area.
 
-:::note Power-on and chassis control
-The V1.2 manual doesn't describe the power-on sequence or the chassis remote control. Ask [Gento support](mailto:support@gentorobotics.ai) for the procedure for your delivery before you power on the robot for the first time.
-:::
-
-To connect a computer, see [Connect your PC](../software/connect-pc.mdx) and [Software, SDK & teleoperation](./software.mdx).
+To connect a computer, see [Interfaces & network](./interfaces.mdx#network) and [Software, SDK & teleoperation](./software.mdx).
 
 ## Repack for storage or transport
 
-| Step | What to do |
-| --- | --- |
-| 1. Prepare the robot | Power off. Remove the power cable, communication cables, clamping plates, and other external accessories. Clean dust and stains off the body, and return the arms and lifting column to the transport position |
-| 2. Refit transport restraints | Refit the factory transport clamping blocks and cable ties, and lock the chassis brakes so it can't move in transit |
-| 3. Refit protective packaging | Fit foam pads over key parts of the body and wrap it in protective film to protect the paint |
-| 4. Store the accessories | Put the controller, cables, E-stop button, and paper documents together in the accessory bag or compartment |
-| 5. Secure it in the crate | Move the robot smoothly into the crate, fill the space around it with foam, tighten the crate screws, and fit the steel strapping |
-| 6. Keep the labels | Keep the factory labels on the outer packaging and seal the case. For short-term storage, avoid damp and don't stack heavy loads on top |
+1. **Prepare the robot.** Power off and remove the charging cables, communication cables, clamping plates, and other external accessories. Clean dust and dirt off the body, and return the arms and lifting column to the storage posture for your arms:
+
+   | Arms | Left arm | Right arm | Body | Head |
+   | --- | --- | --- | --- | --- |
+   | M6S CCS-696 or CCS-809 | 140, -90, -90, -140, 0, 0, 0 | -140, -90, 90, -140, 0, 0, 0 | 0, 0, 0, 0, 175 | 0, 0 |
+   | M3S Long CCS-920 | 145, -90, -90, -140, 0, 0, -10 | -145, -90, 90, -140, 0, 0, -10 | 0, 0, 0, 0, 175 | 0, 0 |
+
+2. **Refit the transport restraints.** Put back the original transport foam blocks, and place the original wooden boards to lock the chassis brakes so it can't sway in transit.
+3. **Store the accessories.** Put every item on the equipment list into its accessory bag or foam compartment.
+4. **Close the case.** Raise the panel, close the flight case, and tighten the latches.
+5. **Keep the markings.** Keep the original outer packaging markings and seal the case. For short-term storage, avoid damp and don't stack heavy loads on it.
 
 For long-distance transport, use the official flight case or wooden crate, secure the robot with boards, foam, and straps, and avoid violent jolts. Always switch off the robot before moving it.
 
-Next: [interfaces & power](./interfaces.mdx).
+Next: [interfaces & network](./interfaces.mdx).

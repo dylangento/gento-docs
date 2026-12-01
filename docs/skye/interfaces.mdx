@@ -1,7 +1,7 @@
 ---
-title: Interfaces & power
-description: Interfaces & power · Gento Skye
-source_revision: V1.2 · 2026-08
+title: Interfaces & network
+description: Interfaces & network · Gento Skye
+source_revision: V4.0 · 2026-12
 source_ids:
 - skye-manual-en
 - skye-manual
@@ -9,37 +9,123 @@ source_ids:
 - apex-doc-center
 review_status: pending
 translation_status: source
-source_zh_sha256: 801e4c2a2b2c6321b6c66ec0601149e38b14839bfec93bf2fa021f9a7cecf126
+source_zh_sha256: bc49725da1be99b6df90d2520699cdc9f08f53b2ba9940a4a88f9356644e315e
 ---
-## Rear interfaces
+The robot's external interfaces are in five places: the chassis, the column panel, the back panel, the arm ends, and the batteries.
+
+## Chassis
+
+| Interface | Function |
+| --- | --- |
+| USB | For the Bluetooth gamepad receiver |
+| Power button | Press it and wait for the green light: power-on is complete |
+| Charger port | At the bottom; charge the robot here with the portable charger |
+
+## Column panel
+
+| Interface | Function |
+| --- | --- |
+| E-Stop | Self-locking mushroom-head switch that cuts power to critical motion in an emergency (hardware interlock). Press to trigger; turn clockwise to reset |
+| External E-Stop | Connects your own E-stop circuit in series |
+| Eth3 | Debug Ethernet port, default address 6.6.7.100. Connect to the main controller remotely with NoMachine |
+| Type-C | Debugging the column servo, with a USB-to-Type-C cable |
+| Switch | Connects to the chassis AGV IO; function not yet defined |
+
+As shipped, External E-Stop pins 1 and 4 are shorted, and pins 3 and 6 are shorted. To add an external E-stop, connect 1/4 and 3/6 to the normally closed contacts of the external E-stop box.
+
+## Back panel
 
 ![Skye rear interfaces: Ethernet cable connected to the rear panel](/img/apex/gento/skye-luna/skye-rear-ports.webp)
 
-The rear panel carries the Ethernet ports used for the host PC and teleoperation network. Follow the labels on your delivered robot.
-
-## Arm end 8-pin interface
-
-The end flange of each Marvin arm has an 8-pin connector for tool power and communication.
-
-| Pins | Function |
+| Interface | Function |
 | --- | --- |
-| 1 / 2 | DC 24 V power output, 3 A rated |
-| 3 / 4 | RS-485 channel 1 |
-| 5 / 6 | RS-485 channel 2 |
-| 7 / 8 | CAN, CAN FD by default |
+| ETH1 (outer), ETH2 (inner) | For your own devices. They connect straight to the domain controller, not to the robot's internal 6.6.7.x network. With a Thor, ETH1 is on 6.6.8.x and ETH2 on 6.6.9.x |
+| USB 3.0 × 4 | Type-A ports for storage, peripherals, or firmware updates; up to 5 Gbps |
+| RS485-DM | DB-9 RS-485 port to the joint servo drives, for debugging |
+| Power DC | Multi-pin industrial power connector supplying the control system, drives, and modules |
 
-To test the RS-485 and CAN channels, use the CAN/485 tool in [GentoPlatform](../luna/gentoplatform.mdx#tools-and-utilities). COM1 and COM2 are RS-485 channels 1 and 2.
+### RS485-DM pins
+
+| Pins | Definition | Use |
+| --- | --- | --- |
+| 1 / 2 | 485A / 485B | Left-arm drive debugging |
+| 7 / 9 | 485A / 485B | Right-arm drive debugging |
+| 8 / 5 | 485A / 485B | Head and waist debugging |
+
+### Power DC pins
+
+| Pins | Definition | Power | Voltage range |
+| --- | --- | --- | --- |
+| 1 / 7 | 48V / 0V | 200 W | Battery supply, 48–60 V |
+| 2 / 8 | 24V / 0V | 150 W | 24 V ±5% |
+| 3 / 9 | 24V / 0V | 150 W | 24 V ±5% |
+| 4 / 10 | 12V / 0V | 150 W | 12 V ±5% |
+| 5 / 11 | 12V / 0V | 150 W | 12 V ±5% |
+| 6 / 12 | 5V / 0V | 30 W | 5 V ±5% |
+
+:::warning Arm supply voltage
+The arm servo drives report an overvoltage error above 58 V and an undervoltage error below 30 V.
+:::
+
+## Arm end interface
+
+The end of each arm has an 8-pin Weipu connector: SF812B/S8 (male) on the arm, mating with SF810B/P8 (female).
+
+| Pin | Left arm | Right arm |
+| --- | --- | --- |
+| 1 | 24V | 24V |
+| 2 | 0V | 0V |
+| 3, 4 | Not used | Not used |
+| 5 | 485A_0 | 485A_1 |
+| 6 | 485B_0 | 485B_1 |
+| 7 | CAN0_H | CAN1_H |
+| 8 | CAN0_L | CAN1_L |
+
+On an Orin, the arm RS-485 channels are `/dev/ttysWK1` (left) and `/dev/ttysWK3` (right), and the CAN channels are `CAN0` and `CAN1`. Section 3.1.4 of the manual also lists the controller IO pins for the Orin and the Thor. To test the RS-485 and CAN channels, use the CAN/485 tool in [FXPlatform](../luna/gentoplatform.mdx#tools-and-utilities).
+
+## Batteries and charging
+
+The chassis holds two batteries, which you can lift out and put back by hand. There are three ways to charge them:
+
+- **Manual charging:** with the supplied charger (IP65, multi-stage CC/CV). Connect the cable to the battery, then plug the power connector into the charging port at the bottom of the chassis, minding the plug orientation. The breathing light turns yellow and flashes at 1 Hz.
+- **Smart mobile charging dock (optional):** with automatic recharging enabled, when the charge (SOC) falls below the threshold and no task is running, the robot drives to the dock, docks, and charges. The dock must be installed and commissioned, configured on the map, and automatic recharging turned on.
+- **Standalone battery charging station (optional):** for offline charging and quick battery swaps. It stops automatically when the battery is full.
+
+| | Manual charger | Charging dock (optional) | Battery charging station (optional) |
+| --- | --- | --- | --- |
+| Input voltage | 120 VAC, 220–240 VAC | AC 120 V, 220–240 V | 90–264 VAC; withstands up to 420 VAC |
+| Input current | ≤12 A | ≤12 A | 10 A max |
+| Power factor | ≥0.98 | ≥0.99 | ≥0.98 above half load |
+| Efficiency | ≥90% at 220 VAC | ≥91% | ≥92% at rated voltage |
+| Output voltage | 36–54.75 VDC, 48 V rated | Up to 54 V, 48 V rated | 6–68 VDC, 48 V rated |
+| Max. output current | 15 A | 30 A | 18 A |
+| Max. output power | 840 W | 1300 W at 120 V; 1500 W at 220 V | 850 W |
+
+The manual charger draws ≤5 W on standby, with output ripple of 5% or less. The battery charging station has short-circuit and reverse-polarity protection.
 
 ## Network
 
-Skye uses the same robot network as the other Gento robots:
-
-| Device | IP address |
+| Device | Default address |
 | --- | --- |
-| AI computer (Orin or Thor) | 6.6.7.100 |
 | x86 motion controller | 6.6.7.190 |
+| Chassis | 6.6.7.6 |
+| Domain controller (Orin or Thor), also the column panel Eth3 | 6.6.7.100 |
+| Back panel ETH1 and ETH2 (Thor) | 6.6.8.100 and 6.6.9.100 |
 
-Set your computer to an address on the 6.6.7.x subnet. For step-by-step setup, see [Connect your PC](../software/connect-pc.mdx). To log in to the Orin or Thor, see [Connect to the Orin or Thor](../software/cameras-firmware.mdx#connect-to-the-orin-or-thor).
+After power-on, connect your computer to the debug port on the column panel (Eth3) and set it to the 6.6.7.x subnet. This port is on the robot's internal network, so you can reach the domain controller, the motion controller, and the chassis from it. For step-by-step setup, see [Connect your PC](../software/connect-pc.mdx).
+
+The domain controller has NoMachine preinstalled for remote login. Default logins:
+
+| Domain controller | Username | Password |
+| --- | --- | --- |
+| NVIDIA Orin | `nvidia` | `nvidia` |
+| NVIDIA Thor | `user` | `1` |
+
+For security, change to a strong password after you log in: run `passwd nvidia` on an Orin or `passwd user` on a Thor.
+
+### EtherCAT
+
+The x86 motion controller has three EtherCAT masters: Master0 for the left arm (slaves 1–7), Master1 for the right arm (slaves 1–7), and Master2 for the body (slaves 1–5).
 
 ## Chassis communication (ROS 2)
 
@@ -59,45 +145,6 @@ export RMW_IMPLEMENTATION=rmw_fastrtps_cpp     # Fast DDS
 ```
 
 Topic, service, and action names for the chassis are in the chassis interface documentation supplied with the robot.
-
-## Power
-
-### Power by component
-
-| Component | Supply | Power |
-| --- | --- | --- |
-| Motherboard | DC 12 V | 20 W |
-| Left arm (M6) | DC 48 V ±20% | 300 W typical, 600 W peak |
-| Right arm (M6) | DC 48 V ±20% | 300 W typical, 600 W peak |
-
-:::warning Arm supply voltage
-The arm servo drives report an overvoltage error above 58 V and an undervoltage error below 30 V.
-:::
-
-### Main controller power supply
-
-| Parameter | Value |
-| --- | --- |
-| Rated voltage | 24 V DC |
-| Input voltage range | 9–36 V |
-| Rated current | 2.5 A recommended (24 V supply) |
-| Power consumption | Below 80 W in typical use |
-| Start-up | Starts automatically on power-up (default) |
-| Protection | Undervoltage, overvoltage, overcurrent, and reverse polarity |
-| Peripheral power | USB 3.0: 5 V, 2 A per port. GMSL1/2: 12 V, 0.4 A per port. The network ports are not powered |
-
-### Power board connectors
-
-| Connector | Pin 1 | Pin 2 | Nominal voltage | Pulse voltage |
-| --- | --- | --- | --- | --- |
-| X6 (48 V output 1) | 48V+ | GND | 48 V | Below 70 V |
-| X7 (48 V output 2) | 48V+ | GND | 48 V | Below 70 V |
-| X8 (48 V output 3) | 48V+ | GND | 48 V | Below 70 V |
-| X9 (24 V) | VCC_24V | GND | 24 V | — |
-
-The power board also has two reserved external signal interfaces (CANH and CANL), a 10-pin I/O connector (RS-485 485A1/485B1, inputs IN1, IN3, and IN4, outputs OUT2–OUT5), and a connector with STOP_IN, 24 V, and GND. Section 3.1.7 of the manual shows where each connector is.
-
-Next: [software, SDK & teleoperation](./software.mdx).
 
 ## Teleoperation network
 

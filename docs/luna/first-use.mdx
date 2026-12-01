@@ -1,25 +1,46 @@
 ---
 title: Unboxing & first use
 description: Unboxing & first use · Gento Luna
-source_revision: V2.1 · 2026-08
+source_revision: V3.0 · 2026-12
 source_ids:
 - luna-manual
 review_status: pending
 translation_status: pending
-source_zh_sha256: 83cc389cb2592586407ae2d5873710a7df4415a21d019845db62bd1268b2eb2b
+source_zh_sha256: be645379e9fb602ce6b3c65244955f02f8a989137414f9e70b2408949e72d416
 ---
-## Unboxing check
+## Unboxing
 
-Open the crate's combination lock with the code supplied with your shipment, remove the baffle, push the robot out by hand, and check that these items are present:
+### Site requirements
 
-- Wheeled dual-arm robot × 1
-- Chassis remote controller (gamepad) × 1
-- Ethernet cable × 1
-- Power cable and manual charger
-- LiFePO4 batteries × 2
-- Teleoperation headset kit
-- DB9 debug cable × 1
-- Product certificate and warranty card
+- **Floor:** height difference of 3 mm or less within 2 m, load capacity of at least 300 kg/m², no standing water, oil, or debris
+- **Space:** at least 800 mm clear around the case and 1000 mm in front; aisle at least 1.2 m wide
+- **Environment:** indoors, 0–45 °C, 20–70 %RH, non-condensing
+- **Safety:** mark off a work area so no people or equipment get in the way while you unbox and move the robot
+
+### Open the flight case
+
+1. Walk around the flight case and check that it is undamaged.
+2. Set the combination lock to `0000` and slide the latch to open it. Keep the lock.
+3. Turn each of the three case latches two full turns to unlock them.
+4. Open the case door, release the hook-and-loop straps on both sides, and gently lower the protective panel to the ground.
+
+### Check the accessories
+
+| No. | Item | Qty | Notes |
+| --- | --- | --- | --- |
+| 1 | Chassis remote controller (gamepad) and gamepad charger | 1 set | Standard |
+| 2 | 485 debug cable | 1 | Standard |
+| 3 | Debug cable | 1 | Standard |
+| 4 | 100–240 V portable charger | 1 | Standard |
+| 5 | PICO teleoperation set: headset, motion trackers, and storage bag | 1 set | Optional |
+| 6 | High-flex shielded Cat 7 Ethernet cable | 2 / 1 | 2 with item 5, 1 without |
+| 7 | 9-port 2.5GbE Ethernet switch | 1 / 0 | With the Thor compute option only |
+| 8 | USB-C Gigabit network adapter | 1 / 0 | With item 5 only |
+| 9 | 128 GB USB flash drive | 1 / 0 | With item 5 only |
+| 10 | Robot nameplate | 1 | Affixed to the chassis |
+| 11 | Shipping configuration list | 1 | Standard; check it carefully |
+| 12 | Test and quality record card | 1 | Standard |
+| 13 | Product certificate of conformity | 1 | Standard |
 
 If anything is missing or visibly damaged, contact your sales representative or technical support immediately. Do not power on the robot.
 
@@ -34,12 +55,13 @@ If anything is missing or visibly damaged, contact your sales representative or 
 
 ## Power on and connect the gamepad
 
-1. **Insert batteries:** align the battery rails with the vehicle's slots and slide both batteries straight down.
+1. **Insert batteries:** check that both batteries are seated in the chassis battery slots, guided by the battery rails. Robots shipped overseas travel with the batteries separate: open the left and right side doors of the flight case and put the batteries in the slots (either battery fits either side).
 2. **Power on:** press the power switch under the chassis. A green light means power-on is complete.
 3. **Connect the gamepad:** plug the gamepad's male connector into the female connector at the rear of the vehicle. The gamepad's green light flashes when connected.
 4. **Turn on the gamepad:** hold the Home key.
 5. **Set D mode:** long-press "+" and "-" together twice. After the first press one light stays on; after the second, three lights stay on and the gamepad is in D mode.
-6. **Leave the crate:** the chassis starts at 0.6 m/s. Press Back on the D-pad to drive Luna out.
+6. **Release the E-stop:** make sure the E-stop button on the back of the robot is released.
+7. **Leave the case:** the chassis starts at 0.6 m/s. Press Back on the D-pad to drive Luna out.
 
 ## Gamepad controls
 
@@ -90,5 +112,16 @@ Drive slowly at first and speed up only once you are familiar with the controls.
 | Manual charging | Dedicated charger (IP65, multi-stage CC/CV). Connect it to the battery, then plug into the chassis port; the light flashes yellow at 1 Hz. Mind the plug orientation. |
 | Smart mobile charging station (optional) | With auto-return enabled, when charge falls below the threshold and no task is running, the robot drives to the station and docks. The station must be installed and commissioned and placed on the map first. |
 | Standalone battery charging bay (optional) | Offline charging and quick battery swaps. AC 90–240 V input, for 48 V battery systems, stops automatically when full. |
+
+The optional smart mobile charging station takes AC 120 V or 220–240 V (≤12 A) and outputs up to 54 V and 30 A, at most 1300 W on 120 V or 1500 W on 220 V. Power factor ≥0.99, efficiency ≥91%.
+
+## Packing posture
+
+Before you pack Luna for transport, move every joint to the packing posture below.
+
+| Arms | Left arm (base to end) | Right arm (base to end) | Body (chassis to head) |
+| --- | --- | --- | --- |
+| 615 mm or extended 680 mm | 140°, -90°, -90°, -140°, 0°, 0°, 0° | -140°, -90°, 90°, -140°, 0°, 0°, 0° | 0°, 90°, -130°, 40°, 0°, 0°, 0° |
+| Extended 750 mm | 125°, -90°, -90°, -140°, 0°, 0°, 0° | -125°, -90°, 90°, -140°, 0°, 0°, 0° | 0°, 90°, -130°, 40°, 0°, 0°, 0° |
 
 Next: [interfaces & network](./interfaces.mdx).

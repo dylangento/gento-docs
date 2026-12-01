@@ -7,7 +7,7 @@ source_ids:
 - marvin-brochure
 review_status: pending
 translation_status: pending
-source_zh_sha256: 67d8b90cf5078fb1e6846bb07c4e67194f5db8bf3cb6818ee33c2adc2a926ac9
+source_zh_sha256: 6d8defd92e9f5939571651639b9b54f1adea2fe5246abef16c501d4c278918e3
 ---
 These values come from Table 4-1 of the Marvin Series Robot User Manual V2.2. Values are model-specific; do not mix them across models.
 
@@ -37,6 +37,38 @@ These values come from Table 4-1 of the Marvin Series Robot User Manual V2.2. Va
 | J7 (wrist turn) | ±90° | ±360° | ±90° |
 
 All three models have a maximum speed of 3.14 rad/s (180°/s) on J1–J7. On CCS models, the J6 and J7 ranges are coupled; see Figure 4-4 of the manual.
+
+## Model lineup (product sheet)
+
+The November 2026 product sheet covers eight arm models. The V2.2 manual above covers only M6-CCS, M6-SRS, and M3-CCS, so use the sheet for the other models and confirm the values against your order.
+
+| Item | M6S CCS-696 | M6S CCS-809 | M3S Long CCS-920 | M6S Lite CCS-615 | M6S Lite CCS-680 | M6S Lite CCS-750 | M12S CCS-810 | M20S CCS-1050 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Rated payload (per arm) | 6 kg | 5 kg | 3 kg | 5 kg | 4 kg | 3 kg | 12 kg | 20 kg |
+| Working radius (J2 axis to end flange) | 696 mm | 809 mm | 920 mm | 615 mm | 680 mm | 751 mm | 810 mm | 1050 mm |
+| Arm weight | 12.45 kg | 12.7 kg | 13.1 kg | 8.45 kg | 8.65 kg | 8.8 kg | 18.8 kg | 30 kg |
+| Max. TCP speed | 2 m/s | 2 m/s | 2 m/s | 1.5 m/s | 1.5 m/s | 1.5 m/s | 2 m/s | 2 m/s |
+| Pose repeatability | ±0.03 mm | ±0.04 mm | ±0.04 mm | ±0.03 mm | ±0.04 mm | ±0.04 mm | ±0.05 mm | ±0.1 mm |
+| J1, J3, J5 range | ±178° | ±178° | ±178° | ±173° | ±173° | ±173° | ±170° | ±170° |
+| J2 range | ±120° | ±120° | ±120° | ±120° | ±120° | ±120° | ±120° | ±120° |
+| J4 range | +60°/-145° | +60°/-145° | +60°/-145° | +45°/-145° | +45°/-145° | +45°/-145° | +60°/-140° | +60°/-145° |
+| J6 / J7 range | ±60° / ±90° | ±60° / ±90° | ±60° / ±90° | ±60° / ±90° | ±60° / ±90° | ±60° / ±90° | ±60° / ±90° | ±60° / ±90° |
+| J1–J2 speed | 180°/s | 180°/s | 180°/s | 180°/s | 180°/s | 180°/s | 150°/s | 120°/s |
+| J3–J4 speed | 180°/s | 180°/s | 180°/s | 180°/s | 180°/s | 180°/s | 150°/s | 180°/s |
+| J5–J7 speed | 180°/s | 180°/s | 180°/s | 180°/s | 180°/s | 180°/s | 180°/s | 180°/s |
+| Protection rating | IP50 | IP50 | IP50 | IP50 | IP50 | IP50 | IP65 | IP65 |
+| Brakes | All axes | All axes | All axes | J1–J4 | J1–J4 | J1–J4 | All axes | All axes |
+| Power (average / peak) | 400 / 600 W | 400 / 600 W | 400 / 600 W | 200 / 400 W | 200 / 400 W | 200 / 400 W | 1000 / 2600 W | 1500 / 3800 W |
+
+All eight models share the following:
+
+- 7 joints per arm with a crossed-axis wrist
+- Joint torque sensors on every axis; force repeatability ≤0.15 N, ≤0.05 N·m
+- Six-axis force/torque sensor at the end: optional
+- EtherCAT, communication cycle ≤1 ms; dual absolute encoders
+- End flange: drag-teach button, 24 V power (rated 3 A), RS485, CAN FD, and EtherCAT
+- Operating voltage 48 V (±10%)
+- Certifications: CE, ISO/TS 15066, ISO 13849-1 PL d (Cat. 3), EN 60204-1:2018, EN IEC 61000-6-2, EN IEC 61000-6-4, EN ISO 12100:2010
 
 ## Operating environment
 
@@ -93,12 +125,12 @@ Frame definitions are in Figure 4-5 (CCS) and Figure 4-6 (SRS) of the manual. Un
 
 ## Differences between sources
 
-The product brochure (June 2026) differs from the manual as follows. Follow the manual and confirm against your delivered configuration:
+The November 2026 product sheet differs from the V2.2 manual as follows. Follow the manual for the models it covers, and confirm against your delivered configuration:
 
-| Item | Manual V2.2 | Product brochure |
+| Item | Manual V2.2 | Product sheet |
 | --- | --- | --- |
-| Arm supply | DC48V ±20%; per arm 300 W typical, 600 W peak | 48 V (±10%); 400 W average, 600 W peak |
-| M6-SRS repeatability | ±0.02 mm | ±0.03 mm |
-| M6-SRS J7 range | ±360° | ±178° |
+| Arm supply | DC48V ±20%; per arm 300 W typical, 600 W peak | 48 V (±10%); M6S CCS-696: 400 W average, 600 W peak |
+| Models | M6-CCS, M6-SRS, M3-CCS | Eight crossed-axis models; no SRS model |
+| 615 mm arm | M3-CCS: 3 kg, ±0.05 mm, J1/J3/J5 ±178°, J4 +60°/-145° | M6S Lite CCS-615: 5 kg, ±0.03 mm, J1/J3/J5 ±173°, J4 +45°/-145° |
 
 Tool flange dimensions, payload center-of-gravity limits, and mounting dimensions are in sections 4.6, 4.7, and 2.5 of the manual.

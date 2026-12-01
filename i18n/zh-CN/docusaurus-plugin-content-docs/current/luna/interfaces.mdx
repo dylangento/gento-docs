@@ -1,13 +1,13 @@
 ---
 title: 接口与网络
 description: 接口与网络 · Gento Luna
-source_revision: V2.1 · 2026-08
+source_revision: V3.0 · 2026-12
 source_ids:
 - luna-manual
 - apex-doc-center
 review_status: pending
 translation_status: source
-source_zh_sha256: a9e33c75d411f3c397c6f563c68e0efdb8cbfdec227432bbd095d946af7efc5b
+source_zh_sha256: 05a28efb53186d6e322be7955b25ca5f104bc7f3c65fd9d94c07d8ba77de0822
 ---
 ## 后背控制面板
 
@@ -18,7 +18,7 @@ source_zh_sha256: a9e33c75d411f3c397c6f563c68e0efdb8cbfdec227432bbd095d946af7efc
 | 接口 | 功能 |
 | --- | --- |
 | 急停按钮 | 蘑菇头自锁式急停开关，紧急情况下直接切断关键动作电源（硬件安全互锁）。按压触发，顺时针旋转复位 |
-| 面板 Ethernet | RJ45 ×3，用于内部控制器交换、外部上位机通信或局域网数据交互。默认网段：RJ45 1 为 6.6.7.XX，RJ45 2 为 6.6.8.XX，RJ45 3 为 6.6.9.XX |
+| 面板 Ethernet | RJ45 ×3，用于内部控制器交换、外部上位机通信或局域网数据交互。默认网段：ETH 0 为 6.6.7.XX，ETH 1 为 6.6.8.XX，ETH 2 为 6.6.9.XX |
 | USB 3.0 | Type-A ×4，用于外部存储、外设扩展或系统固件更新，最高 5 Gbps |
 | 外部接口 | 多芯工业信号连接器，用于连接外部急停装置 |
 | DM-485 | DB-9 RS-485 接口，连接关节模组伺服驱动（Debug 调试） |
@@ -33,7 +33,9 @@ source_zh_sha256: a9e33c75d411f3c397c6f563c68e0efdb8cbfdec227432bbd095d946af7efc
 | 3 / 9 | 24V / 0V | 150 W | 24 V ±5% |
 | 4 / 10 | 12V / 0V | 150 W | 12 V ±5% |
 | 5 / 11 | 12V / 0V | 150 W | 12 V ±5% |
-| 6 / 12 | 5V / 0V | 30 W | 5 V ±5% |
+| 6 / 12 | 5V / 0V | 25 W | 5 V ±5% |
+
+背部电源插口建议使用常规管型端子，根据线径选择，例如 VE1010。
 
 ### 外部急停
 
@@ -83,6 +85,19 @@ AGV 底盘控制器、激光雷达、天机运动控制计算平台和外部调�
 | Head Rotation | 头部旋转 |
 | Waist Joint 1–6 | 腰部及腿部 6 个关节协同控制 |
 
+## 相机连接
+
+RealSense 相机通过 USB 接入；GMSL2 相机通过一分四 GMSL2 专有转接线缆接入：Orin 接主机 GMSL 接口（V1~V8 区域），Thor 接计算平台的高速 FAKRA 接口。
+
+| 相机 | NVIDIA Orin | NVIDIA Thor |
+| --- | --- | --- |
+| 头部 D455C 深度相机（标配） | USB 3.0 Type-A，U4 端口 | Type-C，U1 端口 |
+| 胸腔 D435 深度相机（选配） | USB 3.0 Type-A，U2 端口 | Type-C，U2 端口 |
+| 头部 S56 双目相机（标配） | GMSL2-V1 | A-GMSL2-V1（eye） |
+| 腕部相机，2 台 SHW5G 或 2 台 D405GA | GMSL2-V5 和 GMSL2-V6 | A-GMSL2-V3（Left）和 A-GMSL2-V4（Right） |
+
+启动与查看相机参见[启动与查看相机](../software/cameras.mdx)。
+
 ## IP 地址
 
 用网线连接面板 RJ45 1 即可访问以下设备：
@@ -95,9 +110,16 @@ AGV 底盘控制器、激光雷达、天机运动控制计算平台和外部调�
 
 将调试电脑设置为 6.6.7.x 网段（如 6.6.7.50），子网掩码 255.255.255.0。详细步骤见[连接用户电脑](../software/connect-pc.mdx)。
 
-域控制器支持远程桌面登录。登录凭据随机器提供，请勿在共享文档中记录。如需在无显示器时使用远程桌面，参见[连接 Orin 或 Thor](../software/cameras-firmware.mdx)。
+域控制器支持远程桌面登录。默认登录信息：
 
-下一步：[GentoPlatform 上位机](./gentoplatform.mdx)。
+| 域控制器 | 用户名 | 密码 |
+| --- | --- | --- |
+| NVIDIA Orin | `nvidia` | `nvidia` |
+| NVIDIA Thor | `user` | `1` |
+
+出于安全考虑，强烈建议登录后修改为高强度密码：Orin 执行 `passwd nvidia`，Thor 执行 `passwd user`。如需在无显示器时使用远程桌面，参见[连接 Orin 或 Thor](../software/cameras-firmware.mdx)。
+
+下一步：[FXPlatform 上位机](./gentoplatform.mdx)。
 
 ## 遥操作网络
 

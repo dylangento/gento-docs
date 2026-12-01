@@ -1,13 +1,13 @@
 ---
 title: Interfaces & network
 description: Interfaces & network · Gento Luna
-source_revision: V2.1 · 2026-08
+source_revision: V3.0 · 2026-12
 source_ids:
 - luna-manual
 - apex-doc-center
 review_status: pending
 translation_status: pending
-source_zh_sha256: a9e33c75d411f3c397c6f563c68e0efdb8cbfdec227432bbd095d946af7efc5b
+source_zh_sha256: 05a28efb53186d6e322be7955b25ca5f104bc7f3c65fd9d94c07d8ba77de0822
 ---
 ## Rear control panel
 
@@ -18,7 +18,7 @@ The rear panel brings together power input, control communication, data transfer
 | Interface | Function |
 | --- | --- |
 | E-stop button | Self-locking mushroom-head switch that cuts power to critical motion in an emergency (hardware interlock). Press to trigger; turn clockwise to reset |
-| Panel Ethernet | RJ45 × 3 for internal controller switching, external host communication, or LAN data. Default subnets: RJ45 1 6.6.7.XX, RJ45 2 6.6.8.XX, RJ45 3 6.6.9.XX |
+| Panel Ethernet | RJ45 × 3 for internal controller switching, external host communication, or LAN data. Default subnets: ETH 0 6.6.7.XX, ETH 1 6.6.8.XX, ETH 2 6.6.9.XX |
 | USB 3.0 | Type-A × 4 for storage, peripherals, or firmware updates; up to 5 Gbps |
 | External interface | Multi-pin industrial signal connector for an external E-stop |
 | DM-485 | DB-9 RS-485 port to the joint servo drives (debugging) |
@@ -33,7 +33,9 @@ The rear panel brings together power input, control communication, data transfer
 | 3 / 9 | 24V / 0V | 150 W | 24 V ±5% |
 | 4 / 10 | 12V / 0V | 150 W | 12 V ±5% |
 | 5 / 11 | 12V / 0V | 150 W | 12 V ±5% |
-| 6 / 12 | 5V / 0V | 30 W | 5 V ±5% |
+| 6 / 12 | 5V / 0V | 25 W | 5 V ±5% |
+
+For the panel power plug, use standard tubular ferrules sized to the wire gauge, for example VE1010.
 
 ### External E-stop
 
@@ -83,6 +85,19 @@ The Tianji motion control platform is the EtherCAT master for every joint driver
 | Head Rotation | Head rotation |
 | Waist Joint 1–6 | Coordinated control of the 6 waist and leg joints |
 
+## Camera connections
+
+The RealSense cameras connect over USB. The GMSL2 cameras connect through the 1-to-4 GMSL2 adapter cable: on the Orin to the GMSL ports (V1–V8), on the Thor to its high-speed FAKRA ports.
+
+| Camera | NVIDIA Orin | NVIDIA Thor |
+| --- | --- | --- |
+| Head D455C depth camera (standard) | USB 3.0 Type-A, port U4 | Type-C, port U1 |
+| Chest D435 depth camera (optional) | USB 3.0 Type-A, port U2 | Type-C, port U2 |
+| Head S56 stereo camera (standard) | GMSL2-V1 | A-GMSL2-V1 (eye) |
+| Wrist cameras, 2 × SHW5G or 2 × D405GA | GMSL2-V5 and GMSL2-V6 | A-GMSL2-V3 (left) and A-GMSL2-V4 (right) |
+
+To start and view the cameras, see [Start and view the cameras](../software/cameras.mdx).
+
 ## IP addresses
 
 Connect a cable to panel port RJ45 1 to reach:
@@ -95,9 +110,16 @@ Connect a cable to panel port RJ45 1 to reach:
 
 Set the debug computer to the 6.6.7.x subnet (for example 6.6.7.50) with netmask 255.255.255.0. For step-by-step setup, see [Connect your PC](../software/connect-pc.mdx).
 
-The domain controller supports remote desktop login. Login credentials are supplied with the robot; do not record them in shared documents. To use remote desktop without a monitor, see [Connect to the Orin or Thor](../software/cameras-firmware.mdx).
+The domain controller supports remote desktop login. Default logins:
 
-Next: [GentoPlatform](./gentoplatform.mdx).
+| Domain controller | Username | Password |
+| --- | --- | --- |
+| NVIDIA Orin | `nvidia` | `nvidia` |
+| NVIDIA Thor | `user` | `1` |
+
+For security, change to a strong password after you log in: run `passwd nvidia` on an Orin or `passwd user` on a Thor. To use remote desktop without a monitor, see [Connect to the Orin or Thor](../software/cameras-firmware.mdx).
+
+Next: [FXPlatform](./gentoplatform.mdx).
 
 ## Teleoperation network
 

@@ -1,31 +1,92 @@
 ---
 title: Specifications by configuration
 description: Specifications by configuration · Gento Marvin Pro
-source_revision: V1.0 · 2026-06-27
+source_revision: '2026-11'
 source_ids:
 - manual
 - brochure
 review_status: pending
 translation_status: pending
-source_zh_sha256: 8ee237095bd14f3bc348c984111c6cbd6cac5e1941cedc95e8a51666430238a0
+source_zh_sha256: 114ceb1a676c22d888e90f1fce8c95b7d685b853fb2a12aeab1e7e65ddb77c55
 ---
-Use the exact arm configuration on your order and nameplate. The values below are shared by the Chinese product brochure and the corresponding arm tables in the V1.0 manual.
+Use the exact arm configuration on your order and nameplate. These values come from the November 2026 Marvin Pro product sheet.
 
-| Parameter | Marvin Pro + M6 | Marvin Pro + M6 Lite |
+## Arm configurations
+
+| Parameter | M6 Lite 615 | M6 Lite 680 | M6 Lite 750 | M6 696 | M6 809 |
+| --- | --- | --- | --- | --- | --- |
+| Arm model | Marvin M6S Lite CCS-615 | Marvin M6S Lite CCS-680 | Marvin M6S Lite CCS-750 | Marvin M6S CCS-696 | Marvin M6S CCS-809 |
+| Rated payload (per arm) | 5 kg | 4 kg | 3 kg | 6 kg | 5 kg |
+| Working radius | 615 mm | 680 mm | 750 mm | 696 mm | 809 mm |
+| Pose repeatability | ±0.03 mm | ±0.03 mm | ±0.03 mm | ±0.03 mm | ±0.04 mm |
+| Max. TCP speed | 1.5 m/s | 1.5 m/s | 1.5 m/s | 2 m/s | 2 m/s |
+| J1, J3, J5 range | ±173° | ±173° | ±173° | ±178° | ±178° |
+| J4 range | -145° to +45° | -145° to +45° | -145° to +45° | -145° to +60° | -145° to +60° |
+| Brakes | J1–J4 | J1–J4 | J1–J4 | All joints (J1–J7) | All joints (J1–J7) |
+| Arm weight | 8.0 kg | 8.7 kg | 8.8 kg | 12.45 kg | 12.7 kg |
+
+All five configurations share the following:
+
+- Two 7-DoF arms with a crossed-axis wrist
+- Force repeatability ≤0.15 N, ≤0.05 N·m
+- Maximum joint speed 180°/s (3.14 rad/s); J2 ±120°, J6 ±60°, J7 ±90°
+- Position control, impedance control, and hybrid force/position control over 1 kHz EtherCAT
+- End interfaces: RS485, CAN, EtherCAT. A six-axis force/torque sensor at the end is optional
+- End effectors: the Tianji gripper, the Wuji Hand, and other mainstream dexterous hands
+
+The working radius is measured from the J2 axis to the end flange. Repeatability is not an absolute TCP accuracy specification. Maximum speeds are ratings, not recommended first-run settings.
+
+## Whole platform
+
+| Parameter | Value |
+| --- | --- |
+| Degrees of freedom | 14 (7 × 2 arms, excluding dexterous hands) |
+| Base | Fixed-height rigid stand |
+| Head | Fixed, no degrees of freedom |
+| Head vertical working space | 0.6–1.8 m |
+| Total weight | About 80 kg |
+| Force control | Full force control on both arms, standard |
+| Communication | Wi-Fi, Ethernet |
+| Power supply | Mains, AC 220 V; can be adapted to other mains voltages |
+| Battery | None |
+| Duty | 24/7 continuous operation |
+
+The nameplate on the integrated control box lists your unit's mass. Before you wire a tool at the wrist, confirm the supply voltage for your configuration with [Gento support](mailto:support@gentorobotics.ai).
+
+## Cameras
+
+| Position | Cameras | Used for |
 | --- | --- | --- |
-| Arm degrees of freedom | 7 × 2 | 7 × 2 |
-| Rated payload per arm | 6 kg | 5 kg |
-| Working radius | 696 mm | 615 mm |
-| Repeatability | ±0.03 mm | ±0.03 mm |
-| Maximum joint speed | 180°/s, J1–J7 | 180°/s, J1–J7 |
-| Holding brakes | All arm joints | J1–J4 |
+| Head | 1 × Intel RealSense D435 RGB-D, 2 × SHW5G RGB | Environment perception, global localization, point-cloud capture, object recognition |
+| Wrists | 2 × SHW5G RGB, or 2 × D405GA | Fine end-effector positioning, workpiece inspection, visual guidance for manipulation |
 
-The manual defines working radius from the J2 axis to the end flange. Repeatability is not an absolute TCP accuracy specification. Maximum speeds are ratings, not recommended first-run settings.
+All configurations have these five cameras as standard. To use the D435 in ROS 2, see [RealSense cameras (ROS 2)](../software/realsense.mdx).
 
-## Fixed structure and cameras
+## Compute
 
-The platform has a fixed head and torso and uses mains power rather than a battery. The brochure describes five cameras: one D435 RGBD camera and two RGB cameras at the head, plus one RGB camera at each wrist. Confirm the delivered camera part numbers and optional configuration. To use the D435 in ROS 2, see [RealSense cameras (ROS 2)](../software/realsense.mdx).
+| | Option 1 | Option 2 |
+| --- | --- | --- |
+| Platform | NVIDIA Jetson AGX Orin 64GB (275 TOPS) | NVIDIA Jetson Thor |
+| CPU | 12 cores, up to 2.2 GHz | 14 cores, up to 2.6 GHz |
+| GPU | Up to 1.3 GHz | Up to 1.53 GHz |
 
-## Weight and wrist power
+## Apex teleoperation
 
-Total weight and the wrist power supply depend on the configuration. The nameplate on the integrated control box lists your unit's approximate mass. Before you transport or lift the platform, or wire a tool at the wrist, get the weight and wrist supply voltage for your configuration from [Gento support](mailto:support@gentorobotics.ai).
+The product sheet lists these values for the Apex VR teleoperation system on Marvin Pro. For setup and use, see [Marvin Pro: first teleoperation](../teleoperation/marvin-pro.mdx).
+
+| Parameter | Value |
+| --- | --- |
+| Control modes | Position mode and impedance mode |
+| Control frequency | 500 Hz |
+| Data sampling rate | 500 Hz |
+| Communication | Ethernet, CAN FD |
+| ROS | ROS 2 (topics and services) |
+| Data formats | HDF5, RLDS; robot data is recorded as MCAP |
+| End-to-end latency | ≤100 ms |
+| Degrees of freedom | 16 |
+| Power | 300 W average, 600 W peak |
+| Operating voltage | 48 V (±15%) |
+| Video | 2560 × 720 at 30 fps, first-person passthrough |
+| Dexterous hands | Wuji, Sharpa, BrainCo, and others |
+| Optional end effector | Vision-tactile gripper |
+| Headsets | Meta Quest 3, Pico |
