@@ -29,6 +29,9 @@ const config = {
       {label: 'Teleoperation', to: '/teleoperation/', position: 'left'},
       {label: 'Resources', to: '/resources/downloads', position: 'left'},
       {label: 'Video demos', to: '/videos', position: 'left'},
+      // Static app from dylangento/order_page, copied in at deploy time. pathname:// makes it a full page load;
+      // target _self keeps it in the same tab (Docusaurus opens pathname:// links in a new tab by default).
+      {label: 'Configurator', href: 'pathname:///configurator/', target: '_self', position: 'left'},
       {type: 'localeDropdown', position: 'right'},
       {type: 'custom-localeToggle', position: 'right'},
       {href: 'https://www.gentorobotics.ai/', label: 'gentorobotics.ai', position: 'right'},

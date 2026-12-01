@@ -13,3 +13,7 @@ START-PREVIEW.html
 
 # Unzipped URDF packages used to build the 3D previews (source only, not published)
 models-src/
+
+# Robot Configurator: fetched from dylangento/order_page at deploy time, never committed
+_configurator/
+static/configurator/

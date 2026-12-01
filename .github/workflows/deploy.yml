@@ -2,10 +2,14 @@ name: Deploy to GitHub Pages
 
 # Builds the site and publishes it to https://docs.gentorobotics.ai on every push to main.
 # One-time setup: repo Settings → Pages → Source: "GitHub Actions", Custom domain: docs.gentorobotics.ai
+# The Robot Configurator (dylangento/order_page) is fetched at build time and published at /configurator/.
+# Its deploy workflow sends a "configurator-updated" repository_dispatch so this site rebuilds with it.
 on:
   push:
     branches: [main]
   workflow_dispatch:
+  repository_dispatch:
+    types: [configurator-updated]
 
 permissions:
   contents: read
@@ -21,6 +25,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Robot Configurator: its dist/ is a finished static site. Copy it unchanged to static/configurator
+      # so Docusaurus publishes it at /configurator/. Never committed here (see .gitignore).
+      - uses: actions/checkout@v4
+        with:
+          repository: dylangento/order_page
+          token: ${{ secrets.CONFIGURATOR_TOKEN }}
+          path: _configurator
+          persist-credentials: false
+      - name: Copy the configurator to static/configurator
+        run: |
+          test -f _configurator/dist/index.html
+          rm -rf static/configurator
+          cp -R _configurator/dist static/configurator
       - uses: actions/setup-node@v4
         with:
           node-version: '24'

@@ -39,6 +39,10 @@
     "message": "视频演示",
     "description": "Navbar item with label Video demos"
   },
+  "item.label.Configurator": {
+    "message": "机器人配置器",
+    "description": "Navbar item with label Configurator"
+  },
   "item.label.Skye": {
     "message": "Skye",
     "description": "Navbar item with label Skye"
