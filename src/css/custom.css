@@ -263,14 +263,23 @@ html[data-theme='dark'] .home-hero__stage {background:linear-gradient(180deg,#1a
 .video-filter__btn[aria-pressed="true"] {background:var(--ifm-color-primary);border-color:var(--ifm-color-primary);color:var(--ifm-background-color);}
 .video-filter__count {font-size:.8rem;opacity:.7;font-variant-numeric:tabular-nums;}
 
-/* navbar: never squeeze or wrap items; drop extras as the window narrows (checked every 10px from 997 to 1600, EN + ZH) */
+/* navbar at desktop widths (997px and up): never squeeze or wrap items. As the window narrows, drop the
+   gentorobotics.ai pill and the "Docs" title, show the language menu as an icon, then tighten spacing.
+   Blocks that set sizes cover separate width ranges, and upper bounds end in .98px so fractional widths
+   (125% display scaling) fall in a range: the production CSS minifier reorders media queries, so
+   overlapping ranges that set the same property would override each other unpredictably.
+   Checked every 1px from 998 to 1720, EN + 中文, with Bahnschrift and Arial: at least 31px between the two sides. */
 .navbar__brand,.navbar__item {flex-shrink:0;}
 .navbar__item,.navbar__link {white-space:nowrap;}
-@media(min-width:997px) and (max-width:1479px) {.navbar__title {display:none;} .navbar__brand {margin-right:1.5rem;}}
-@media(min-width:997px) and (max-width:1399px) {.navbar__items--right>a.navbar__item[href*="gentorobotics.ai"] {display:none;}}
-@media(min-width:997px) and (max-width:1279px) {.navbar {padding:0 1.25rem;} .navbar__items--right>a.navbar__item[href^="http"] {display:none;} .navbar__items:not(.navbar__items--right)>.navbar__item {padding-left:.6rem;padding-right:.6rem;}}
-@media(min-width:997px) and (max-width:1099px) {.navbar .navbar__search-input,[class*=searchBar] input {width:9.5rem;}}
-@media(min-width:997px) and (max-width:1049px) {.navbar {padding:0 1rem;} .navbar__brand {margin-right:1rem;} .navbar__items:not(.navbar__items--right)>.navbar__item {padding-left:.5rem;padding-right:.5rem;} .navbar .navbar__search-input,[class*=searchBar] input {width:8rem;}}
+.navbar__items:not(.navbar__items--right) a[href$="/configurator/"] svg[class*=iconExternalLink] {display:none;} /* same-tab link to the configurator, not an external site */
+@media(min-width:997px) and (max-width:1599.98px) {.navbar__items--right>a.navbar__item[href^="http"] {display:none;}}
+@media(min-width:997px) and (max-width:1459.98px) {.navbar__title {display:none;}}
+@media(min-width:997px) and (max-width:1379.98px) {.navbar__items--right>.navbar__item.dropdown>.navbar__link {font-size:0;} .navbar__items--right>.navbar__item.dropdown>.navbar__link svg {margin-right:0;} .navbar__items--right>.navbar__item.dropdown>.navbar__link:after {border-width:5px 5px 0;margin-left:.35rem;}}
+@media(min-width:997px) and (max-width:1259.98px) {[class*=searchHintContainer] {display:none;}}
+@media(min-width:1260px) and (max-width:1459.98px) {.navbar__brand {margin-right:1.5rem;}}
+@media(min-width:1260px) and (max-width:1379.98px) {.navbar {padding:0 1.25rem;} .navbar__items:not(.navbar__items--right)>.navbar__item {padding-left:.6rem;padding-right:.6rem;} .navbar__items--right>.navbar__item.dropdown>.navbar__link {padding:0 .75rem;}}
+@media(min-width:1085px) and (max-width:1259.98px) {.navbar {padding:0 1rem;} .navbar__brand {margin-right:1rem;} .navbar__items:not(.navbar__items--right)>.navbar__item {padding-left:.4rem;padding-right:.4rem;font-size:.9rem;} .navbar__items--right>.navbar__item.dropdown>.navbar__link {padding:0 .75rem;} .navbar .navbar__search-input,[class*=searchBar] input {width:6.5rem;}}
+@media(min-width:997px) and (max-width:1084.98px) {.navbar {padding:0 .75rem;} .navbar__brand {margin-right:.75rem;} .navbar__logo,.navbar__logo img {height:18px;} .navbar__items:not(.navbar__items--right)>.navbar__item {padding-left:.35rem;padding-right:.35rem;font-size:.85rem;} .navbar__items--right>.navbar__item.dropdown>.navbar__link {padding:0 .6rem;} .navbar .navbar__search-input,[class*=searchBar] input {width:5.5rem;padding:0 .4rem 0 2rem;}}
 @media(max-width:996px) {.navbar__items--right>a.navbar__item {display:none;}} /* external pills live in the mobile menu */
 /* jump button to external docs */
 .doc-cta {display:flex;flex-wrap:wrap;gap:.75rem;margin:1.25rem 0 1.75rem;}
