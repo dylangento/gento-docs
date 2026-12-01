@@ -30,7 +30,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: dylangento/order_page
-          token: ${{ secrets.CONFIGURATOR_TOKEN }}
+          token: ${{ secrets.ORDER_PAGE_CONFIGURATOR_TOKEN }}
           path: _configurator
           persist-credentials: false
       - name: Copy the configurator to static/configurator
