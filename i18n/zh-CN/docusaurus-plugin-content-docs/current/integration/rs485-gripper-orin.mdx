@@ -1,0 +1,149 @@
+---
+title: 通过 Orin 直接控制 RS-485 夹爪
+description: 通过 Orin 直接控制 RS-485 夹爪 · Gento 末端执行器
+source_revision: '2026-12-16'
+source_ids:
+- rs485-orin-note
+review_status: pending
+translation_status: pending
+sidebar_label: Orin 直连 RS-485 夹爪
+source_zh_sha256: cd8230f3ea9c6c84d771d4a4a4166aee3ce49355404a2ee13168ae3e2a8da288
+---
+import VideoCard from '@site/src/components/VideoCard';
+
+> 适用于配备 Orin 控制器（天准星智 003，NVIDIA Jetson AGX Orin）的 Marvin Pro、Luna 和 Skye。不适用于灵境 Thor 控制器。
+
+本文介绍如何在 Apex 遥操作运行期间，用自己的程序直接控制 RS-485 夹爪。当前版本的 Apex 不通过 `marvin_robot_node` 提供原始 RS-485 接口，因此改为每条手臂单独接一路 RS-485 到 Orin，由您的程序直接打开串口。示例以通过 Modbus RTU 通信的 Robotiq 夹爪为例。
+
+## 工作原理
+
+每条手臂末端 8 针接口上的 RS-485 线路默认经由 x86 运动控制器转发。遥操作期间若要通过这条路径访问，需要运动控制器的 SDK 接口。
+
+每条手臂内部还有一根备用的 DAT 线，直接连到 Orin。在腕部法兰处把 RS-485 接线改到这根线上，每条手臂就有了一路独立通往 Orin 的 RS-485 链路。8 针接口及其供电保持不变，无需额外的外部走线，也不需要 USB 转 RS-485 适配器。
+
+Apex 继续控制手臂（例如线性阻抗模式），您的程序负责控制夹爪。
+
+:::note Skye
+Skye 手册中，手臂末端的 RS-485 引脚已直接接到 Orin 的串口，参见[手臂末端接口](../skye/interfaces.mdx#手臂末端接口)。如果您的机器人就是这样接线的，可跳过第 1 步。
+:::
+
+## 1. 将腕部 RS-485 改接到 DAT 线
+
+:::warning 先断电
+打开腕部法兰前，请先关闭机器人并断开主电源。
+:::
+
+在每条手臂的腕部法兰处，把 RS-485 接线改到内部备用的 DAT 线上。视频演示了更换过程：DAT 线的 4 针插头连接到末端 8 针接口。另一条手臂按相同步骤操作。
+
+<VideoCard id="-XymIluSgYA" title="腕部 DAT 线更换：4 针插头连接 8 针接口" />
+
+## 2. 确认 Orin 上的 RS-485 串口
+
+星智 003 提供两路独立的 RS-485 接口（天准星智 003 用户手册第 7.4.2 节）：
+
+| 接口 | 设备 |
+| --- | --- |
+| RS485-0 | `/dev/ttysWK1` |
+| RS485-1 | `/dev/ttysWK3` |
+
+登录 Orin（`ssh nvidia@6.6.7.100`），确认两个串口都存在：
+
+```bash
+ls -l /dev/ttysWK*
+```
+
+如果两个串口都没有列出，请先联系技术支持再继续。
+
+要确认串口与手臂的对应关系，可拔下其中一条手臂的夹爪，然后在两个串口上分别运行[读取示例](#4-读取夹爪位置)。有应答的串口对应仍连着夹爪的那条手臂。
+
+## 3. 配置串口通信
+
+在 Orin 上安装串口工具：
+
+```bash
+sudo apt update
+sudo apt install minicom python3-serial
+```
+
+如需手动配置串口，运行：
+
+```bash
+sudo minicom -s
+```
+
+选择 **Serial port setup**，并设置：
+
+| 参数 | 值 |
+| --- | --- |
+| 串口设备（Serial device） | `/dev/ttysWK1` 或 `/dev/ttysWK3` |
+| 波特率 | `115200` |
+| 数据位 | `8` |
+| 校验位 | 无（None） |
+| 停止位 | `1` |
+| 硬件流控 | 否（No） |
+| 软件流控 | 否（No） |
+
+如果程序自行设置这些参数（如下方 Python 示例），可以跳过 minicom 配置。启动程序前请先退出 minicom：同一串口同一时间只能被一个程序打开。
+
+:::tip 同时使用两个串口
+天准手册建议：同时使用两个串口时，每次重启后运行一次 `sudo jetson_clocks`。
+:::
+
+如果 Python 打开串口时提示 `Permission denied`，请把当前用户加入该串口所属的用户组（见 `ls -l` 的输出），例如 `sudo usermod -aG dialout $USER`，然后注销并重新登录。
+
+## 4. 读取夹爪位置
+
+在 Python 中直接打开串口，即可沿用现有的 Modbus RTU 指令。下面的最简示例读取 Robotiq 夹爪（默认从站 ID 为 `9`）的状态和位置：
+
+```python
+import serial
+
+with serial.Serial(
+    port='/dev/ttysWK1',
+    baudrate=115200,
+    bytesize=8,
+    parity='N',
+    stopbits=1,
+    timeout=0.5,
+) as ser:
+    request = bytes.fromhex('09 03 07 D0 00 03 04 0E')
+    ser.write(request)
+    response = ser.read(11)
+    print('Response:', response.hex(' '))
+
+    if len(response) == 11 and response[:3] == bytes.fromhex('09 03 06'):
+        print('Gripper position:', response[7])
+```
+
+控制另一只夹爪时，把串口改为 `/dev/ttysWK3`。
+
+| 请求字节 | 含义 |
+| --- | --- |
+| `09` | 从站 ID |
+| `03` | 功能码：读保持寄存器 |
+| `07 D0` | 起始寄存器 2000（夹爪状态） |
+| `00 03` | 寄存器数量 |
+| `04 0E` | CRC-16（Modbus），低字节在前 |
+
+应答共 11 字节：`09 03 06`、6 个数据字节（夹爪状态、保留、故障状态、位置请求回显、位置、电机电流）以及 2 字节 CRC。`response[7]` 为位置，`0` 表示完全张开，`255` 表示完全闭合。示例未校验应答的 CRC，您的程序中应加上校验。
+
+## 5. 与 Apex 配合映射 VR 扳机
+
+夹爪控制程序可以与 Apex 遥操作同时独立运行。Apex 以 `std_msgs/msg/Float32` Topic 发布 VR 手柄的扳机值，范围通常为 `0.0` 到 `1.0`。当前版本位于 `tj` 命名空间下；早期版本发布的是 `/control/gripperValueL` 和 `/control/gripperValueR`。先确认您的机器人使用哪一组：
+
+```bash
+source /etc/apex/apex_ros_env.sh
+ros2 topic list | grep gripperValue
+ros2 topic echo /tj/control/gripperValueL
+ros2 topic echo /tj/control/gripperValueR
+```
+
+观察输出的同时按下每个扳机，确认数值哪一端对应张开、哪一端对应闭合。然后让程序：
+
+1. 订阅两个扳机 Topic，并使用与 Apex 相同的 `ROS_DOMAIN_ID`。
+2. 将扳机值映射为夹爪位置，例如 Robotiq 夹爪的 `0` 到 `255`。
+3. 通过对应手臂的串口发送相应的 Modbus RTU 指令。
+
+这样，操作员即可沿用原有的 Apex 工作流程（包括线性阻抗模式），同时控制两条手臂和两只夹爪。
+
+由 Apex 直接驱动的夹爪，参见 [ApexTool 末端夹爪使用与二次开发](./apex-tool.mdx)。Topic 命名空间参见 [Marvin Pro ROS 2 接口](../software/ros2-marvin-pro.mdx#1-命名空间与兼容性)。

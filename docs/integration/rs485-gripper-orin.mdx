@@ -1,0 +1,149 @@
+---
+title: RS-485 gripper control from the Orin
+description: RS-485 gripper control from the Orin · Gento end effectors
+source_revision: '2026-12-16'
+source_ids:
+- rs485-orin-note
+review_status: pending
+translation_status: source
+sidebar_label: RS-485 gripper via Orin
+source_zh_sha256: cd8230f3ea9c6c84d771d4a4a4166aee3ce49355404a2ee13168ae3e2a8da288
+---
+import VideoCard from '@site/src/components/VideoCard';
+
+> Applies to Marvin Pro, Luna, and Skye with an Orin controller (Tianzhun Xingzhi 003, NVIDIA Jetson AGX Orin). It doesn't cover Lingjing Thor controllers.
+
+Use this guide to drive an RS-485 gripper from your own program while Apex teleoperation runs. The current Apex release doesn't expose a raw RS-485 interface through `marvin_robot_node`, so instead each arm gets its own RS-485 line to the Orin, and your program opens the serial ports directly. The examples use a Robotiq gripper over Modbus RTU.
+
+## How it works
+
+The RS-485 lines on each arm's 8-pin end-effector connector normally go through the x86 motion controller. Reaching them that way during teleoperation needs an SDK interface on the motion controller.
+
+Each arm also has a spare internal DAT cable that runs to the Orin. Moving the RS-485 wiring at the wrist flange onto this cable gives each arm an independent RS-485 link to the Orin. The 8-pin connector and its power supply stay as they are, so you don't need extra external wiring or USB-to-RS-485 adapters.
+
+Apex keeps controlling the arms, for example in linear impedance mode, while your program drives the grippers.
+
+:::note Skye
+The Skye manual already lists the wrist RS-485 pins on the Orin's serial ports; see [arm end interface](../skye/interfaces.mdx#arm-end-interface). If your robot is wired that way, skip step 1.
+:::
+
+## 1. Move the wrist RS-485 onto the DAT cable
+
+:::warning Power off first
+Turn off the robot and disconnect main power before you open the wrist flange.
+:::
+
+At each wrist flange, switch the RS-485 wiring to the spare internal DAT cable. The video shows the replacement: the DAT cable's 4-pin connector connects to the 8-pin end-effector interface. Repeat on the other arm.
+
+<VideoCard id="-XymIluSgYA" title="Wrist DAT cable replacement: 4-pin connector to the 8-pin interface" />
+
+## 2. Find the RS-485 ports on the Orin
+
+The Xingzhi 003 has two independent RS-485 interfaces (Tianzhun Xingzhi 003 user manual, section 7.4.2):
+
+| Interface | Device |
+| --- | --- |
+| RS485-0 | `/dev/ttysWK1` |
+| RS485-1 | `/dev/ttysWK3` |
+
+Log in to the Orin (`ssh nvidia@6.6.7.100`) and check that both ports are there:
+
+```bash
+ls -l /dev/ttysWK*
+```
+
+If neither port is listed, contact support before you continue.
+
+To find which port belongs to which arm, unplug one arm's gripper and run the [read example](#4-read-the-gripper-position) on both ports. The port that answers belongs to the arm whose gripper is still connected.
+
+## 3. Set up serial communication
+
+Install the serial tools on the Orin:
+
+```bash
+sudo apt update
+sudo apt install minicom python3-serial
+```
+
+To set up a port by hand, run:
+
+```bash
+sudo minicom -s
+```
+
+Select **Serial port setup** and set:
+
+| Setting | Value |
+| --- | --- |
+| Serial device | `/dev/ttysWK1` or `/dev/ttysWK3` |
+| Baud rate | `115200` |
+| Data bits | `8` |
+| Parity | None |
+| Stop bits | `1` |
+| Hardware flow control | No |
+| Software flow control | No |
+
+You can skip minicom if your program sets these parameters itself, as the Python example below does. Exit minicom before you start your program: only one program can open a serial port at a time.
+
+:::tip Using both ports at once
+The Tianzhun manual recommends running `sudo jetson_clocks` after each reboot when you use both serial ports at the same time.
+:::
+
+If Python reports `Permission denied` on a port, add your user to the group that owns it (shown by `ls -l`), for example `sudo usermod -aG dialout $USER`. Then log out and back in.
+
+## 4. Read the gripper position
+
+You can reuse your existing Modbus RTU commands by opening the port directly from Python. This minimal example reads the status and position of a Robotiq gripper at its default slave ID, `9`:
+
+```python
+import serial
+
+with serial.Serial(
+    port='/dev/ttysWK1',
+    baudrate=115200,
+    bytesize=8,
+    parity='N',
+    stopbits=1,
+    timeout=0.5,
+) as ser:
+    request = bytes.fromhex('09 03 07 D0 00 03 04 0E')
+    ser.write(request)
+    response = ser.read(11)
+    print('Response:', response.hex(' '))
+
+    if len(response) == 11 and response[:3] == bytes.fromhex('09 03 06'):
+        print('Gripper position:', response[7])
+```
+
+For the other gripper, change the port to `/dev/ttysWK3`.
+
+| Request bytes | Meaning |
+| --- | --- |
+| `09` | Slave ID |
+| `03` | Function code: read holding registers |
+| `07 D0` | First register, 2000 (gripper status) |
+| `00 03` | Number of registers |
+| `04 0E` | CRC-16 (Modbus), low byte first |
+
+The reply is 11 bytes: `09 03 06`, six data bytes (gripper status, reserved, fault status, position request echo, position, motor current), and a 2-byte CRC. `response[7]` is the position, from `0` (fully open) to `255` (fully closed). The example doesn't check the reply's CRC; your program should.
+
+## 5. Map the VR triggers alongside Apex
+
+Your gripper program runs independently, alongside Apex Teleop. Apex publishes the VR controller trigger values as `std_msgs/msg/Float32` topics, normally from `0.0` to `1.0`. Current releases put them in the `tj` namespace; older releases publish `/control/gripperValueL` and `/control/gripperValueR`. Check which ones your robot has:
+
+```bash
+source /etc/apex/apex_ros_env.sh
+ros2 topic list | grep gripperValue
+ros2 topic echo /tj/control/gripperValueL
+ros2 topic echo /tj/control/gripperValueR
+```
+
+Press each trigger while you watch the output, so you know which end of the range means open and which means closed. Then have your program:
+
+1. Subscribe to both trigger topics, using the same `ROS_DOMAIN_ID` as Apex.
+2. Map each trigger value to a gripper position, for example `0` to `255` for a Robotiq gripper.
+3. Send the matching Modbus RTU command on that arm's serial port.
+
+The operator can then control both arms and both grippers at the same time, with the usual Apex workflow, including linear impedance mode.
+
+For grippers that Apex drives itself, see [ApexTool gripper usage and integration](./apex-tool.mdx). For the topic namespace, see [Marvin Pro ROS 2 interfaces](../software/ros2-marvin-pro.mdx#1-namespace-and-compatibility).
